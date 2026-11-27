@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Tabungan Keluarga UHAMKA</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: app shell — sticky header with three views (Dashboard · Input · Rekap), content in a 1120px column */
+:root{
+  --bg:#f4f6f3; --surface:#ffffff; --surface-2:#eef2ee; --line:#dbe2dc;
+  --ink:#16241d; --ink-2:#4d5f55; --ink-3:#7a8a81;
+  --accent:#17734f; --accent-ink:#ffffff; --accent-soft:#dcefe5;
+  --coin:#b87a0c; --coin-soft:#f7ecd3;
+  --ok:#17734f; --ok-soft:#d7eee2; --warn:#a86b00; --warn-soft:#f8e9c6; --bad:#b4372f; --bad-soft:#f7dcd8;
+  --font:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1714; --surface:#16211c; --surface-2:#1c2a24; --line:#2a3a32;
+  --ink:#e6eee9; --ink-2:#a9b8af; --ink-3:#7d8e85;
+  --accent:#3fb784; --accent-ink:#06140d; --accent-soft:#1d3a2d;
+  --coin:#e0a73a; --coin-soft:#3a2f16;
+  --ok:#3fb784; --ok-soft:#1d3a2d; --warn:#e0a73a; --warn-soft:#3a2f16; --bad:#ef7a70; --bad-soft:#40211e;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1714; --surface:#16211c; --surface-2:#1c2a24; --line:#2a3a32;
+  --ink:#e6eee9; --ink-2:#a9b8af; --ink-3:#7d8e85;
+  --accent:#3fb784; --accent-ink:#06140d; --accent-soft:#1d3a2d;
+  --coin:#e0a73a; --coin-soft:#3a2f16;
+  --ok:#3fb784; --ok-soft:#1d3a2d; --warn:#e0a73a; --warn-soft:#3a2f16; --bad:#ef7a70; --bad-soft:#40211e;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+h1,h2,h3{margin:0;text-wrap:balance;letter-spacing:-.01em}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.mark{width:34px;height:34px;border-radius:9px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800;font-size:13px;flex:none}
+.brand b{display:block;font-size:15px}
+.who{display:flex;gap:10px;align-items:center;font-size:13px;order:3}
+.pw{display:flex;gap:6px}.pw input{flex:1;min-width:0}
+.issued code{font-size:16px;font-weight:800;padding:2px 8px;border-radius:6px;background:var(--surface);user-select:all}
+body.has-bg{background:linear-gradient(var(--veil),var(--veil)),var(--bg-img) center/cover fixed no-repeat,var(--bg)}
+body.has-bg .panel,body.has-bg .kpis,body.has-bg .tbl-wrap,body.has-bg header{backdrop-filter:blur(6px)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{width:38px;height:38px;border-radius:50%;border:3px solid var(--surface);box-shadow:0 0 0 1px var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
+.bgprev{height:120px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2) center/cover no-repeat;display:grid;place-items:center;color:var(--ink-3);font-size:13px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.ph{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;min-width:0}
+.ph button.img{all:unset;cursor:zoom-in;display:block;aspect-ratio:4/3;background:var(--surface-2) center/cover no-repeat}
+.ph button.img:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ph .cap{padding:10px 12px;display:grid;gap:4px;font-size:13px}
+.ph .cap b{font-size:14px;overflow-wrap:anywhere}
+.lb{position:fixed;inset:0;z-index:40;background:rgba(5,10,8,.88);display:grid;grid-template-rows:1fr auto;padding:calc(12px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;display:block;min-height:0}
+.lb .bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;color:#fff;padding-top:10px}
+.lb .bar .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;padding-bottom:10px;white-space:nowrap}
+.brand small{display:block;color:var(--ink-3);font-size:12px}
+nav{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:10px}
+nav a{padding:7px 14px;border-radius:7px;text-decoration:none;color:var(--ink-2);font-weight:600;font-size:14px}
+nav a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+main{padding-block:24px 64px}
+.view{display:grid;gap:20px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.head h1{font-size:26px;font-weight:800}
+.head p{margin:4px 0 0;color:var(--ink-2)}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px;min-width:0}
+.panel h2{font-size:16px;font-weight:700;margin-bottom:14px}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.note{padding:10px 14px;border-radius:8px;background:var(--surface-2);color:var(--ink-2);font-size:14px}
+.note.warn{background:var(--warn-soft);color:var(--ink)}
+.note.bad{background:var(--bad-soft);color:var(--ink)}
+.note.ok{background:var(--ok-soft);color:var(--ink)}
+.muted{color:var(--ink-3)}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.kpi{padding:16px 20px;border-right:1px solid var(--line);min-width:0}
+.kpi:last-child{border-right:0}
+.kpi .eyebrow{display:block;margin-bottom:6px}
+.kpi strong{display:block;font-size:24px;font-weight:800;letter-spacing:-.02em;overflow-wrap:anywhere}
+.kpi span.sub{font-size:13px;color:var(--ink-3)}
+.kpi.lead strong{color:var(--accent)}
+@media (max-width:860px){.kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+.progress{height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.progress-row{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-2);margin-bottom:6px}
+
+/* chart */
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--ink-3);font-size:11px;font-family:var(--font)}
+.chart .val{fill:var(--ink-2);font-weight:600}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin-top:8px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+/* family list */
+.fam{display:grid;gap:12px}
+.fam-row{display:grid;grid-template-columns:minmax(0,140px) 1fr auto;gap:10px;align-items:center;font-size:14px}
+.fam-row .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fam-row .track{height:12px;background:var(--bad-soft);border-radius:99px;overflow:hidden}
+.fam-row .track i{display:block;height:100%;background:var(--ok)}
+.fam-row .ct{font-size:13px;color:var(--ink-2);text-align:right;min-width:62px}
+
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+
+/* tables */
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right}
+.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;font-weight:600}
+.matrix thead th:first-child{background:var(--surface-2)}
+.matrix td.c{text-align:center;font-size:13px;font-weight:600}
+.matrix td.c.ok{background:var(--ok-soft);color:var(--ok)}
+.matrix td.c.warn{background:var(--warn-soft);color:var(--warn)}
+.matrix td.c.bad{background:var(--bad-soft);color:var(--bad)}
+.matrix tfoot td{font-weight:800;background:var(--surface-2);border-top:2px solid var(--line)}
+.matrix tfoot td:first-child{background:var(--surface-2)}
+.empty{padding:28px;text-align:center;color:var(--ink-3)}
+
+/* form */
+form.f{display:grid;gap:18px}
+.field{display:grid;gap:6px;min-width:0}
+.field>label,.field>.lbl{font-weight:700;font-size:14px}
+.req{color:var(--bad)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:560px){.row2{grid-template-columns:1fr}}
+input[type=text],input[type=email],input[type=number],input[type=date],input[type=search],select{
+  width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0}
+input[type=file]{width:100%;padding:10px;border:1px dashed var(--line);border-radius:8px;background:var(--surface-2)}
+.radios{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.radios label{display:flex;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:14px}
+.radios label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.hint{font-size:13px;color:var(--ink-3)}
+.err{font-size:13px;color:var(--bad);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px;border-radius:8px;border:1px solid var(--line);background:var(--surface);font-weight:700;cursor:pointer;font-size:14px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.form-side{display:grid;gap:12px;align-content:start}
+.rule{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rule:last-child{border-bottom:0}
+.rule b{text-align:right}
+
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.filters{display:grid;grid-template-columns:repeat(4,1fr) auto auto;gap:10px;align-items:end}
+@media (max-width:860px){.filters{grid-template-columns:1fr 1fr}}
+.tabs2{display:flex;gap:6px;flex-wrap:wrap}
+.tabs2 button{padding:7px 14px;border-radius:99px;border:1px solid var(--line);background:var(--surface);font-weight:600;cursor:pointer;font-size:14px}
+.tabs2 button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* detail drawer */
+.scrim{position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:20;display:flex;justify-content:flex-end}
+.drawer{width:min(520px,100%);height:100%;background:var(--surface);overflow-y:auto;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) 20px;display:grid;gap:16px;align-content:start}
+.drawer .top{display:flex;justify-content:space-between;align-items:start;gap:10px}
+.proof{border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2)}
+.proof img{display:block;width:100%;max-height:420px;object-fit:contain}
+.proof .pad{padding:14px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:8px;font-weight:600;z-index:30;max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:no-preference){.progress i,.fam-row .track i{transition:width .5s ease}}
+</style>
+
+<header>
+  <div class="wrap bar">
+    <div class="brand"><div class="mark">TK</div><div><b>Tabungan Keluarga UHAMKA <span id="roleBadge" class="pill" hidden></span></b><small id="brandSub">Rp100.000 per bulan · gathering 16–18 Januari 2027</small></div></div>
+    <div class="who"><span id="whoami" class="muted"></span><button id="btnLogout" class="btn sm" type="button" hidden>Keluar</button></div>
+    <nav aria-label="Menu" id="mainNav" hidden>
+      <a href="#dashboard" data-v="dashboard">Dashboard</a>
+      <a href="#input" data-v="input">Input Data</a>
+      <a href="#rekap" data-v="rekap">Rekapitulasi</a>
+      <a href="#dokumentasi" data-v="dokumentasi">Dokumentasi</a>
+      <a href="#pengguna" data-v="pengguna">Pengguna</a>
+    </nav>
+  </div>
+</header>
+
+<div id="gate" class="wrap" style="padding-block:48px"><div class="panel" id="gateBox" style="max-width:520px;margin:0 auto;display:grid;gap:14px"></div></div>
+<main class="wrap" id="appShell" hidden>
+  <div id="status" class="note" hidden></div>
+
+  <!-- DASHBOARD -->
+  <section class="view" id="v-dashboard">
+    <div class="head">
+      <div><span class="eyebrow" id="dashPeriod">Periode</span><h1>Dashboard Tabungan</h1></div>
+      <a class="btn primary" href="#input">+ Input setoran</a>
+    </div>
+    <div class="kpis">
+      <div class="kpi lead"><span class="eyebrow">Total terkumpul</span><strong id="kTotal">Rp0</strong><span class="sub" id="kTrx">0 transaksi</span></div>
+      <div class="kpi"><span class="eyebrow">Target s/d bulan ini</span><strong id="kTarget">Rp0</strong><span class="sub" id="kTargetSub"></span></div>
+      <div class="kpi"><span class="eyebrow" id="kLunasLbl">Lunas bulan ini</span><strong id="kLunas">0 / 7</strong><span class="sub">keluarga</span></div>
+      <div class="kpi"><span class="eyebrow">Total tunggakan</span><strong id="kTunggak">Rp0</strong><span class="sub" id="kTunggakSub"></span></div>
+    </div>
+    <div class="panel">
+      <div class="progress-row"><span>Progres terhadap target</span><b id="pctText">0%</b></div>
+      <div class="progress"><i id="pctBar" style="width:0"></i></div>
+    </div>
+    <div class="grid2">
+      <div class="panel chart"><h2>Setoran per bulan</h2><div id="chartMonth"></div>
+        <div class="legend"><span><i style="background:var(--accent)"></i>Uang masuk menurut bulan tabungan (ribu rupiah)</span></div></div>
+      <div class="panel"><h2>Progres per keluarga</h2><div class="fam" id="famList"></div>
+        <div class="legend"><span><i style="background:var(--ok)"></i>Sudah dibayar</span><span><i style="background:var(--bad-soft)"></i>Kekurangan dari target</span><span><i style="background:var(--ink-3)"></i>Tanpa target</span></div></div>
+    </div>
+    <div class="panel">
+      <div class="head" style="margin-bottom:14px"><div><span class="eyebrow">Gathering Keluarga UHAMKA · 16–18 Januari 2027</span><h2 style="margin:4px 0 0">Anggaran gathering</h2></div>
+        <div id="gVilla" style="font-size:14px;color:var(--ink-2)"></div></div>
+      <div class="kpis" style="margin-bottom:16px">
+        <div class="kpi"><span class="eyebrow">Dana terkumpul</span><strong id="gTerkumpul">Rp0</strong></div>
+        <div class="kpi"><span class="eyebrow">Sudah dibelanjakan</span><strong id="gRealisasi">Rp0</strong></div>
+        <div class="kpi lead"><span class="eyebrow">Saldo kas</span><strong id="gSaldo">Rp0</strong><span class="sub">terkumpul − realisasi</span></div>
+        <div class="kpi"><span class="eyebrow">Sisa anggaran</span><strong id="gSisaAng">Rp0</strong><span class="sub">belum direalisasi</span></div>
+      </div>
+      <div class="tbl-wrap" id="anggaran"></div>
+      <div id="anggaranAdd"></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h2>Belum lunas</h2><div id="unpaid"></div></div>
+      <div class="panel"><h2>Bank / e-wallet</h2><div class="fam" id="bankList"></div></div>
+    </div>
+    <div class="panel"><h2>Transaksi terakhir</h2><div class="tbl-wrap" id="latest"></div></div>
+  </section>
+
+  <!-- INPUT -->
+  <section class="view" id="v-input" hidden>
+    <div class="head"><div><span class="eyebrow">Formulir</span><h1>Data Input Tabungan</h1>
+      <p>Isi setelah melakukan transfer tabungan, agar rekapan otomatis masuk.</p></div></div>
+    <div class="grid2">
+      <div class="panel">
+        <form class="f" id="formInput" novalidate>
+          <div class="field"><label for="fEmail">Email <span class="req">*</span></label>
+            <input type="email" id="fEmail" placeholder="nama@gmail.com" autocomplete="email"></div>
+          <div class="row2">
+            <div class="field"><label for="fBulan">Bulan <span class="req">*</span></label><select id="fBulan"></select></div>
+            <div class="field"><label for="fTahun">Tahun <span class="req">*</span></label><select id="fTahun"></select></div>
+          </div>
+          <div class="field"><span class="lbl">Nama kepala keluarga <span class="req">*</span></span><div class="radios" id="fKeluarga"></div><span class="hint" id="famLockNote" hidden>Dikunci ke keluarga Anda. Ubah di menu Pengguna.</span></div>
+          <div class="row2">
+            <div class="field"><label for="fJumlah">Jumlah uang transfer (Rp) <span class="req">*</span></label>
+              <input type="number" id="fJumlah" min="1" step="1000" value="100000" inputmode="numeric"></div>
+            <div class="field"><label for="fTanggal">Tanggal transfer <span class="req">*</span></label><input type="date" id="fTanggal"></div>
+          </div>
+          <div class="field"><label for="fBank">Melalui bank / e-wallet <span class="req">*</span></label>
+            <input type="text" id="fBank" list="bankOpts" placeholder="mis. BCA, BRI, Mandiri, DANA, GoPay"><datalist id="bankOpts"></datalist></div>
+          <div class="field"><label for="fBukti">Bukti transfer <span class="req">*</span></label>
+            <input type="file" id="fBukti" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">
+            <span class="hint">1 file gambar (JPG, PNG, WEBP) atau PDF. Maks 10 MB.</span></div>
+          <div id="formErr" class="note bad" hidden></div>
+          <div class="actions"><button class="btn primary" type="submit" id="btnKirim">Kirim</button>
+            <button class="btn" type="button" id="btnReset">Kosongkan formulir</button></div>
+        </form>
+      </div>
+      <div class="form-side">
+        <div class="panel"><h2>Ketentuan</h2>
+          <div class="rule"><span>Nominal per bulan</span><b>Rp100.000</b></div>
+          <div class="rule"><span>Mulai</span><b>Februari 2026</b></div>
+          <div class="rule"><span>Target iuran per keluarga</span><b>Rp2.000.000</b></div>
+          <div class="rule"><span>Gathering</span><b>16–18 Januari 2027</b></div>
+          <div class="rule"><span>Bukti transfer</span><b>Wajib</b></div>
+        </div>
+        <div class="panel"><h2>Status keluarga yang dipilih</h2><div id="famStatus" class="muted">Pilih nama kepala keluarga untuk melihat total yang sudah dibayar.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- REKAP -->
+  <section class="view" id="v-rekap" hidden>
+    <div class="head"><div><span class="eyebrow" id="rekapPeriod">Periode</span><h1>Rekapitulasi</h1></div>
+      <div class="actions"><button class="btn" id="btnCsv" type="button">Unduh CSV</button><button class="btn" id="btnXlsx" type="button">Unduh Excel</button></div></div>
+    <div class="tabs2" role="group" aria-label="Jenis rekap">
+      <button type="button" data-t="matrix" aria-pressed="true">Per keluarga × bulan</button>
+      <button type="button" data-t="list" aria-pressed="false">Semua transaksi</button>
+    </div>
+    <div id="t-matrix" class="view">
+      <div class="legend"><span><i style="background:var(--ok-soft);border:1px solid var(--ok)"></i>Setor ≥ Rp100.000</span><span><i style="background:var(--warn-soft);border:1px solid var(--warn)"></i>Setor &lt; Rp100.000</span><span class="muted">Angka bulan dalam ribuan rupiah · status dihitung dari total terhadap target</span></div>
+      <div class="tbl-wrap" id="matrix"></div>
+      <div class="panel"><h2>Target iuran per keluarga</h2><div id="targets" style="display:grid;gap:14px"></div></div>
+      <div class="panel"><h2>Tahun tabungan</h2><div id="years" style="display:grid;gap:14px"></div></div>
+    </div>
+    <div id="t-list" class="view" hidden>
+      <div class="panel filters">
+        <div class="field"><label for="qKel">Keluarga</label><select id="qKel"></select></div>
+        <div class="field"><label for="qTahun">Tahun</label><select id="qTahun"></select></div>
+        <div class="field"><label for="qBulan">Bulan</label><select id="qBulan"></select></div>
+        <div class="field"><label for="qCari">Cari email / bank</label><input type="search" id="qCari" placeholder="Ketik…"></div>
+        <label class="chk" for="qCek"><input type="checkbox" id="qCek"> Perlu dicek</label>
+        <button class="btn" type="button" id="qReset">Reset</button>
+      </div>
+      <div id="listSummary" class="muted"></div>
+      <div class="tbl-wrap" id="list"></div>
+    </div>
+  </section>
+  <!-- DOKUMENTASI -->
+  <section class="view" id="v-dokumentasi" hidden>
+    <div class="head"><div><span class="eyebrow">Galeri</span><h1>Dokumentasi foto</h1>
+      <p>Foto kegiatan keluarga: gathering, rapat, penyerahan dana, dan lainnya.</p></div></div>
+    <div class="panel" id="fotoUpload" hidden></div>
+    <div class="chips" id="albumChips" role="group" aria-label="Album"></div>
+    <div id="fotoInfo" class="muted"></div>
+    <div class="gallery" id="gallery"></div>
+  </section>
+
+  <!-- PENGGUNA -->
+  <section class="view" id="v-pengguna" hidden>
+    <div class="head"><div><span class="eyebrow">Pengaturan</span><h1>Pengguna</h1>
+      <p>Setiap orang masuk dengan username dan password dari superadmin. Password dijaga oleh Supabase Auth.</p></div></div>
+    <div class="grid2">
+      <div class="panel"><h2>Akun saya</h2><div id="myProfile"></div></div>
+      <div class="panel"><h2>Hak akses peran</h2>
+        <div class="rule"><span><span class="pill ok">Superadmin</span></span><b>CRUD: tambah, lihat, ubah, hapus semua data, atur target, anggaran, dan akun</b></div>
+        <div class="rule"><span><span class="pill">Bendahara</span></span><b>Tambah, ubah, hapus rencana pengeluaran; input setoran dan lihat data</b></div>
+        <div class="rule"><span><span class="pill">Anggota</span></span><b>Create + Read: input setoran keluarganya dan lihat data</b></div>
+        <div class="rule"><span><span class="pill warn">Hanya lihat</span></span><b>Read: lihat dashboard dan rekap</b></div>
+      </div>
+    </div>
+    <div id="userAdmin" class="view" hidden>
+      <div id="issued"></div>
+      <div class="panel"><h2>Tampilan aplikasi</h2><div id="tampilan" style="display:grid;gap:16px"></div></div>
+      <div class="panel"><h2>Tambah akun</h2><div id="newAccount"></div></div>
+      <div class="panel"><h2>Daftar akun</h2><div class="tbl-wrap" id="userList"></div></div>
+    </div>
+  </section>
+</main>
+
+<div id="drawerHost"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="adapter.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+(() => {
+"use strict";
+const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const TAHUN_DEFAULT = [2026, 2027];
+let TAHUN = [...TAHUN_DEFAULT];
+const KELUARGA_DEFAULT = ["Keluarga Harfan","Keluarga Sugi","Keluarga Kahfi","Keluarga Febrian","Keluarga Iduy","Azhar","Keluarga hesti"];
+let KELUARGA = [...KELUARGA_DEFAULT];
+let isOwner = false, uid = null, profil = {}, peran = {};
+const NOMINAL = 100000, START_Y = 2026, START_M = 2, MAX_MB = 10;
+const COL = "transaksi";
+const IMG_TYPES = ["image/png","image/jpeg","image/webp","image/gif"];
+
+const TARGET_DEFAULT = { "Keluarga Harfan":2000000, "Keluarga Sugi":2000000, "Keluarga Kahfi":2000000, "Keluarga Febrian":2000000, "Keluarga Iduy":0, "Azhar":0, "Keluarga hesti":0 };
+let targets = { ...TARGET_DEFAULT }, anggaran = [];
+const tgt = (k) => Number(targets[k]) || 0;
+let rows = [], loaded = false;
+let db = null, user = null, assets = null, downloads = null, canWrite = null, canEdit = false;
+
+const $ = (s) => document.querySelector(s);
+const el = (tag, props = {}, ...kids) => { const e = document.createElement(tag); for (const [k,v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } for (const c of kids) if (c != null) e.append(c); return e; };
+const rp = (n) => "Rp" + Math.round(n || 0).toLocaleString("id-ID");
+const rb = (n) => (Math.round(n/1000)).toLocaleString("id-ID");
+const lbl = (y, m) => BULAN[m-1].slice(0,3) + " " + y;
+const key = (y, m) => y * 100 + m;
+const today = new Date();
+const isoToday = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const fmtDate = (s) => { if (!s) return "-"; const [y,m,d] = String(s).split("-"); return d && m ? `${d}/${m}/${y}` : String(s); };
+
+function toast(msg){ const t = el("div",{class:"toast",role:"status",text:msg}); document.body.append(t); setTimeout(()=>t.remove(),2600); }
+function status(msg, kind){ const s = $("#status"); if (!msg){ s.hidden = true; return; } s.className = "note" + (kind ? " "+kind : ""); s.textContent = msg; s.hidden = false; }
+
+/* ---------- periods & aggregation ---------- */
+function periods(){
+  let endY = today.getFullYear(), endM = today.getMonth()+1;
+  for (const r of rows) if (key(r.tahun, r.bulan) > key(endY, endM)) { endY = r.tahun; endM = r.bulan; }
+  const out = []; let y = START_Y, m = START_M;
+  while (key(y,m) <= key(endY,endM)) { out.push([y,m]); if (++m > 12) { m = 1; y++; } }
+  return out;
+}
+function currentPeriods(){ // up to this month only (for targets)
+  return periods().filter(([y,m]) => key(y,m) <= key(today.getFullYear(), today.getMonth()+1));
+}
+function matrix(){
+  const P = periods(); const M = {};
+  for (const k of KELUARGA) M[k] = Object.fromEntries(P.map(([y,m]) => [key(y,m), 0]));
+  for (const r of rows) if (M[r.keluarga] && key(r.tahun,r.bulan) in M[r.keluarga]) M[r.keluarga][key(r.tahun,r.bulan)] += Number(r.jumlah)||0;
+  return { P, M };
+}
+function cls(v){ return v >= NOMINAL ? "ok" : v > 0 ? "warn" : "bad"; }
+
+/* ---------- render: dashboard ---------- */
+function setorOf(M, P, k){ return P.reduce((a,[y,m])=>a+M[k][key(y,m)],0); }
+function renderDashboard(){
+  const { P, M } = matrix();
+  const total = rows.reduce((a,r)=>a+(Number(r.jumlah)||0),0);
+  const fams = KELUARGA.filter(k => tgt(k) > 0);
+  const target = fams.reduce((a,k)=>a+tgt(k),0);
+  const masukTarget = fams.reduce((a,k)=>a+Math.min(tgt(k), setorOf(M,P,k)),0);
+  const kurang = fams.reduce((a,k)=>a+Math.max(0, tgt(k)-setorOf(M,P,k)),0);
+  const lunas = fams.filter(k => setorOf(M,P,k) >= tgt(k)).length;
+  const pct = target ? Math.min(100, masukTarget/target*100) : 0;
+
+  $("#dashPeriod").textContent = P.length ? `Setoran ${lbl(...P[0])} – ${lbl(...P[P.length-1])}` : "Periode";
+  $("#kTotal").textContent = rp(total);
+  $("#kTrx").textContent = rows.length + " transaksi";
+  $("#kTarget").textContent = rp(target);
+  $("#kTargetSub").textContent = `${fams.length} keluarga bertarget`;
+  $("#kLunasLbl").textContent = "Keluarga lunas";
+  $("#kLunas").textContent = `${lunas} / ${fams.length}`;
+  $("#kTunggak").textContent = rp(kurang);
+  $("#kTunggakSub").textContent = kurang ? "sisa iuran yang belum masuk" : "semua target terpenuhi";
+  $("#pctText").textContent = pct.toFixed(1).replace(".",",") + "%";
+  $("#pctBar").style.width = pct + "%";
+
+  const vals = P.map(([y,m]) => KELUARGA.reduce((a,k)=>a+M[k][key(y,m)],0));
+  $("#chartMonth").replaceChildren(barChart(P.map(p=>lbl(...p)), vals));
+
+  const fl = $("#famList"); fl.replaceChildren();
+  for (const k of KELUARGA){
+    const s = setorOf(M,P,k), t = tgt(k);
+    const w = t ? Math.min(100, s/t*100) : (s ? 100 : 0);
+    const tr = el("div",{class:"track",title: t ? `${rp(s)} dari ${rp(t)}` : `${rp(s)} (tanpa target)`, style: t ? "" : "background:var(--surface-2)"}, el("i",{style:`width:${w}%` + (t ? "" : ";background:var(--ink-3)")}));
+    fl.append(el("div",{class:"fam-row"}, el("span",{class:"nm",text:k}), tr, el("span",{class:"ct",text: t ? `${Math.round(s/t*100)}%` : rb(s)+" rb"})));
+  }
+
+  const up = $("#unpaid"); up.replaceChildren();
+  const list = fams.map(k => ({ k, s: setorOf(M,P,k), t: tgt(k) })).filter(x => x.s < x.t);
+  if (!loaded) up.append(el("div",{class:"empty",text:"Memuat data…"}));
+  else if (!list.length) up.append(el("div",{class:"note ok",text:"Semua keluarga bertarget sudah lunas."}));
+  else {
+    const t = el("table"); t.append(el("thead",{}, el("tr",{}, el("th",{text:"Keluarga"}), el("th",{class:"num",text:"Sudah dibayar"}), el("th",{class:"num",text:"Kekurangan"}))));
+    const tb = el("tbody");
+    for (const x of list.sort((a,b)=>(b.t-b.s)-(a.t-a.s))) tb.append(el("tr",{}, el("td",{text:x.k}), el("td",{class:"num",text:rp(x.s)}), el("td",{class:"num"}, el("span",{class:"pill bad",text:rp(x.t-x.s)}))));
+    t.append(tb); up.append(el("div",{class:"tbl-wrap"}, t));
+  }
+
+  const bl = $("#bankList"); bl.replaceChildren();
+  const bank = {}; for (const r of rows.filter(x => Number(x.jumlah) > 0)){ const b = String(r.bank||"-").trim().toUpperCase(); bank[b] = (bank[b]||0) + (Number(r.jumlah)||0); }
+  const bs = Object.entries(bank).sort((a,b)=>b[1]-a[1]); const bmax = bs.length ? bs[0][1] : 1;
+  if (!bs.length) bl.append(el("div",{class:"empty",text: loaded ? "Belum ada transaksi." : "Memuat data…"}));
+  for (const [b,v] of bs) bl.append(el("div",{class:"fam-row"}, el("span",{class:"nm",text:b}), el("div",{class:"track",style:"background:var(--surface-2)"}, el("i",{style:`width:${v/bmax*100}%;background:var(--coin)`})), el("span",{class:"ct",text:rp(v)})));
+
+  renderGathering(total);
+  const latest = [...rows].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,5);
+  $("#latest").replaceChildren(txTable(latest, false));
+}
+
+function renderGathering(terkumpul){
+  renderAnggaranAdd();
+  const totA = anggaran.reduce((a,x)=>a+(Number(x.anggaran)||0),0);
+  const totR = anggaran.reduce((a,x)=>a+(Number(x.realisasi)||0),0);
+  const villa = anggaran.find(x => /villa/i.test(x.nama||"")) || { anggaran: 0, realisasi: 0 };
+  const hv = Number(villa.anggaran)||0;
+  $("#gTerkumpul").textContent = rp(terkumpul);
+  $("#gRealisasi").textContent = rp(totR);
+  $("#gSaldo").textContent = rp(terkumpul - totR);
+  $("#gSisaAng").textContent = rp(totA - totR);
+  const vs = $("#gVilla"); vs.replaceChildren();
+  if (hv) vs.append(el("span",{class:"pill " + (terkumpul >= hv ? "ok" : "warn"), text: terkumpul >= hv ? "Dana cukup untuk villa" : "Kurang " + rp(hv - terkumpul) + " untuk villa"}),
+    document.createTextNode(` Harga villa ${rp(hv)}` + ((Number(villa.realisasi)||0) >= hv ? " · sudah dibayar" : "")));
+
+  const box = $("#anggaran"); box.replaceChildren();
+  if (!anggaran.length){ box.append(el("div",{class:"empty",text: loaded ? "Belum ada rencana anggaran." : "Memuat data…"})); return; }
+  const ed = canEditAnggaran();
+  const t = el("table");
+  t.append(el("thead",{}, el("tr",{}, el("th",{text:"No"}), el("th",{text:"Rencana pengeluaran"}), el("th",{class:"num",text:"Anggaran"}), el("th",{class:"num",text:"Realisasi"}), el("th",{class:"num",text:"Selisih"}), ed ? el("th",{text:""}) : null)));
+  const tb = el("tbody");
+  for (const a of [...anggaran].sort((x,y)=>(x.no||0)-(y.no||0))){
+    const ang = Number(a.anggaran)||0, rea = Number(a.realisasi)||0;
+    const row = el("tr",{}, el("td",{class:"muted",text:String(a.no ?? "")}), el("td",{text:a.nama||"-"}), el("td",{class:"num",text:rp(ang)}),
+      el("td",{class:"num"}, rea ? el("span",{class:"pill " + (rea > ang ? "bad" : "ok"), text: rp(rea)}) : el("span",{class:"muted",text:"Rp0"})),
+      el("td",{class:"num",text:rp(ang-rea)}));
+    if (ed) row.append(el("td",{}, el("button",{class:"btn sm",type:"button",text:"Ubah",onclick:()=>editAnggaran(a, row)})));
+    tb.append(row);
+  }
+  t.append(tb, el("tfoot",{}, el("tr",{}, el("td",{text:""}), el("td",{text:"TOTAL",style:"font-weight:800"}), el("td",{class:"num",style:"font-weight:800",text:rp(totA)}), el("td",{class:"num",style:"font-weight:800",text:rp(totR)}), el("td",{class:"num",style:"font-weight:800",text:rp(totA-totR)}), ed ? el("td",{text:""}) : null)));
+  box.append(t);
+}
+function canEditData(){ return canManageTx(); }
+function editAnggaran(a, row){
+  const iN = el("input",{type:"text",id:"en-"+a.id,value:a.nama||"",maxlength:"80","aria-label":"Rencana pengeluaran"});
+  const iA = el("input",{type:"number",id:"ea-"+a.id,value:String(Number(a.anggaran)||0),min:"0",step:"1000","aria-label":"Anggaran"});
+  const iR = el("input",{type:"number",id:"er-"+a.id,value:String(Number(a.realisasi)||0),min:"0",step:"1000","aria-label":"Realisasi"});
+  const sv = el("button",{class:"btn primary sm",type:"button",text:"Simpan"});
+  const del = el("button",{class:"btn sm",type:"button",text:"Hapus"});
+  const cn = el("button",{class:"btn sm",type:"button",text:"Batal",onclick:()=>renderDashboard()});
+  const acts = el("div",{class:"actions"}, sv, del, cn);
+  row.replaceChildren(el("td",{class:"muted",text:String(a.no ?? "")}), el("td",{}, iN), el("td",{}, iA), el("td",{}, iR), el("td",{text:""}), el("td",{}, acts));
+  iN.focus();
+  sv.addEventListener("click", async () => {
+    const nm = iN.value.trim(), va = Number(iA.value), vr = Number(iR.value);
+    if (!nm){ toast("Isi nama rencana pengeluaran."); return; }
+    if (!(va >= 0) || !(vr >= 0)){ toast("Isi angka 0 atau lebih."); return; }
+    sv.disabled = true;
+    try { await db.doc("anggaran/" + a.id).update({ nama: nm, anggaran: Math.round(va), realisasi: Math.round(vr), updatedAt: new Date().toISOString(), oleh: sesi }); toast("Anggaran disimpan"); }
+    catch (e) { toast(e && e.code === "invalid_argument" ? "Akun Anda tidak punya izin mengubah anggaran." : "Gagal menyimpan. Coba lagi."); sv.disabled = false; }
+  });
+  del.addEventListener("click", () => {
+    acts.replaceChildren(el("span",{text:"Hapus pos ini?"}),
+      el("button",{class:"btn danger sm",type:"button",text:"Ya, hapus",onclick: async () => {
+        try { await db.doc("anggaran/" + a.id).delete(); toast(`"${a.nama}" dihapus`); }
+        catch (e) { toast("Gagal menghapus. Coba lagi."); }
+      }}), cn);
+  });
+}
+function renderAnggaranAdd(){
+  const box = $("#anggaranAdd");
+  if (!canEditAnggaran()){ box.replaceChildren(); return; }
+  if (box.firstChild) return;
+  const iN = el("input",{type:"text",id:"naNama",maxlength:"80",placeholder:"mis. Transportasi / Sewa bus"});
+  const iA = el("input",{type:"number",id:"naAng",min:"0",step:"1000",placeholder:"0"});
+  const iR = el("input",{type:"number",id:"naRea",min:"0",step:"1000",value:"0"});
+  const btn = el("button",{class:"btn primary",type:"submit",text:"+ Tambah rencana pengeluaran"});
+  const f = el("form",{class:"f",novalidate:"",style:"margin-top:16px;border-top:1px solid var(--line);padding-top:16px"},
+    el("b",{text:"Tambah rencana pengeluaran"}),
+    el("div",{class:"field"}, el("label",{for:"naNama",text:"Rencana pengeluaran"}), iN),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"naAng",text:"Anggaran (Rp)"}), iA), el("div",{class:"field"}, el("label",{for:"naRea",text:"Realisasi (Rp)"}), iR)),
+    el("div",{class:"actions"}, btn));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const nm = iN.value.trim(), va = Number(iA.value), vr = Number(iR.value || 0);
+    if (!nm){ toast("Isi nama rencana pengeluaran."); iN.focus(); return; }
+    if (!(va > 0)){ toast("Isi anggaran lebih dari 0."); iA.focus(); return; }
+    if (!(vr >= 0)){ toast("Realisasi harus 0 atau lebih."); return; }
+    btn.disabled = true;
+    try {
+      const no = anggaran.reduce((m,x) => Math.max(m, Number(x.no)||0), 0) + 1;
+      await db.collection("anggaran").add({ no, nama: nm, anggaran: Math.round(va), realisasi: Math.round(vr), createdAt: new Date().toISOString(), oleh: sesi });
+      f.reset(); iR.value = "0"; toast(`"${nm}" ditambahkan`);
+    } catch (e) { toast(e && e.code === "invalid_argument" ? "Akun Anda tidak punya izin menambah anggaran." : "Gagal menyimpan. Coba lagi."); }
+    finally { btn.disabled = false; }
+  });
+  box.replaceChildren(f);
+}
+
+function barChart(labels, vals, target){
+  const NS = "http://www.w3.org/2000/svg";
+  const W = 640, H = 280, L = 52, R = 12, T = 22, B = 34;
+  const mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const svg = mk("svg", { viewBox:`0 0 ${W} ${H}`, role:"img", "aria-label":"Grafik setoran per bulan" });
+  const maxV = Math.max(target || 0, ...vals, 1);
+  const step = [50000,100000,200000,250000,500000,1000000,2000000].find(s => maxV/s <= 5) || 5000000;
+  const top = Math.ceil(maxV*1.08/step)*step;
+  const y = v => T + (H-T-B) * (1 - v/top);
+  for (let v = 0; v <= top; v += step){
+    svg.append(mk("line",{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:"var(--line)","stroke-width":1}));
+    const t = mk("text",{x:L-8,y:y(v)+4,"text-anchor":"end"}); t.textContent = v >= 1e6 ? (v/1e6).toLocaleString("id-ID")+" jt" : (v/1000)+" rb"; svg.append(t);
+  }
+  const n = Math.max(labels.length,1), bw = (W-L-R)/n, w = Math.min(36, bw*0.62);
+  labels.forEach((lb,i) => {
+    const cx = L + bw*i + bw/2, v = vals[i];
+    svg.append(mk("rect",{x:cx-w/2,y:y(v),width:w,height:Math.max(0,y(0)-y(v)),rx:4,fill:"var(--accent)"}));
+    if (v > 0){ const t = mk("text",{x:cx,y:y(v)-6,"text-anchor":"middle",class:"val"}); t.textContent = rb(v); svg.append(t); }
+    const t2 = mk("text",{x:cx,y:H-B+18,"text-anchor":"middle"}); t2.textContent = lb.split(" ")[0]; svg.append(t2);
+  });
+  if (target){
+    svg.append(mk("line",{x1:L,x2:W-R,y1:y(target),y2:y(target),stroke:"var(--coin)","stroke-width":2,"stroke-dasharray":"6 5"}));
+    const tt = mk("text",{x:W-R,y:y(target)-6,"text-anchor":"end",style:"fill:var(--coin);font-weight:700"}); tt.textContent = "Target " + rb(target) + " rb"; svg.append(tt);
+  }
+  return svg;
+}
+
+/* ---------- data checks ---------- */
+function issues(r){
+  const out = [], j = Number(r.jumlah) || 0;
+  if (j > 0 && rows.some(x => x.id !== r.id && x.keluarga === r.keluarga && Number(x.tahun) === Number(r.tahun) && Number(x.bulan) === Number(r.bulan) && Number(x.jumlah) === j)) out.push("Kemungkinan double");
+  if (j > 0 && j % NOMINAL !== 0) out.push("Nominal tidak kelipatan Rp100.000");
+  return out;
+}
+/* ---------- render: transactions table ---------- */
+function txTable(list, withAction = true){
+  if (!list.length) return el("div",{class:"empty",text: loaded ? "Belum ada transaksi. Data akan muncul setelah ada input di menu Input Data." : "Memuat data…"});
+  const t = el("table");
+  const hd = ["Tanggal transfer","Keluarga","Periode","Jumlah","Bank / e-wallet","Email","Perlu dicek"];
+  const tr = el("tr"); hd.forEach((h,i)=>tr.append(el("th",{class:i===3?"num":"",text:h}))); if (withAction) tr.append(el("th",{text:""}));
+  t.append(el("thead",{},tr));
+  const tb = el("tbody");
+  for (const r of list){
+    const row = el("tr",{},
+      el("td",{text:fmtDate(r.tanggal)}), el("td",{text:r.keluarga||"-"}), el("td",{text:`${BULAN[(r.bulan||1)-1]} ${r.tahun}`}),
+      el("td",{class:"num"}, Number(r.jumlah) < 0 ? el("span",{class:"pill bad",text:"Dikembalikan " + rp(-r.jumlah)}) : el("span",{class:"pill "+(Number(r.jumlah)>=NOMINAL?"ok":"warn"),text:rp(r.jumlah)})),
+      el("td",{text:r.bank||"-"}), el("td",{class:"muted",text:r.email||"-"}), el("td",{}, ...issues(r).map(t => el("span",{class:"pill warn",style:"margin-right:4px",text:t}))));
+    if (withAction) row.append(el("td",{}, el("button",{class:"btn sm" + (canManageTx() && issues(r).length ? " primary" : ""),type:"button",text: canManageTx() ? "Edit" : "Detail",onclick:()=>openDetail(r.id)})));
+    tb.append(row);
+  }
+  t.append(tb); return t;
+}
+
+/* ---------- render: rekap ---------- */
+function renderRekap(){
+  const { P, M } = matrix();
+  $("#rekapPeriod").textContent = P.length ? `Setoran ${lbl(...P[0])} – ${lbl(...P[P.length-1])}` : "Periode";
+  const t = el("table",{class:"matrix"});
+  const hr = el("tr",{}, el("th",{text:"Kepala keluarga"}));
+  P.forEach(p => hr.append(el("th",{class:"num",text:lbl(...p)})));
+  ["Total dibayar","Target","Kekurangan","Status"].forEach(h => hr.append(el("th",{class:"num",text:h})));
+  t.append(el("thead",{},hr));
+  const tb = el("tbody"); const colTot = P.map(()=>0); let gT=0,gTg=0,gK=0, belum=0;
+  for (const k of KELUARGA){
+    const r = el("tr",{}, el("td",{text:k}));
+    let tot = 0;
+    P.forEach(([y,m],i) => { const v = M[k][key(y,m)]; tot += v; colTot[i] += v;
+      r.append(el("td",{class:"c " + (v >= NOMINAL ? "ok" : v > 0 ? "warn" : ""), title:rp(v), text: v ? rb(v) : "–"})); });
+    const tg = tgt(k), kur = Math.max(0, tg - tot);
+    gT += tot; gTg += tg; gK += kur; if (tg && kur) belum++;
+    r.append(el("td",{class:"num",text:rp(tot)}), el("td",{class:"num muted",text: tg ? rp(tg) : "–"}), el("td",{class:"num",text: tg ? rp(kur) : "–"}),
+      el("td",{class:"num"}, tg ? el("span",{class:"pill " + (kur ? "bad" : "ok"), text: kur ? "BELUM LUNAS" : "LUNAS"}) : el("span",{class:"muted",text:"Tanpa target"})));
+    tb.append(r);
+  }
+  t.append(tb);
+  const fr = el("tr",{}, el("td",{text:"TOTAL"})); colTot.forEach(v=>fr.append(el("td",{class:"num",text:rb(v)})));
+  fr.append(el("td",{class:"num",text:rp(gT)}), el("td",{class:"num",text:rp(gTg)}), el("td",{class:"num",text:rp(gK)}), el("td",{class:"num",text: belum ? `${belum} keluarga belum lunas` : "Semua lunas"}));
+  t.append(el("tfoot",{},fr));
+  $("#matrix").replaceChildren(t);
+  renderTargets();
+  renderYears();
+
+  const f = filtered();
+  const nCek = rows.filter(r => issues(r).length).length;
+  $("#listSummary").textContent = `${f.length} transaksi · total ${rp(f.reduce((a,r)=>a+(Number(r.jumlah)||0),0))}` + (nCek ? ` · ${nCek} transaksi perlu dicek` : "");
+  $("#list").replaceChildren(txTable(f));
+}
+function buildFamilyInputs(){
+  const rg = $("#fKeluarga"); const picked = document.querySelector('input[name="kel"]:checked')?.value;
+  rg.replaceChildren(...KELUARGA.map((k,i) => el("label",{}, el("input",{type:"radio",name:"kel",value:k,id:"kel"+i}), document.createTextNode(k))));
+  if (picked){ const r = [...rg.querySelectorAll("input")].find(x => x.value === picked); if (r) r.checked = true; }
+  const q = $("#qKel"); const qv = q.value;
+  fillSelect(q, KELUARGA.map(k=>[k,k]), "Semua"); if (KELUARGA.includes(qv)) q.value = qv;
+}
+function buildYearInputs(){
+  for (const [id, ph] of [["fTahun","Pilih"],["qTahun","Semua"]]){
+    const sel = $("#"+id); if (!sel) continue; const v = sel.value;
+    fillSelect(sel, TAHUN.map(t=>[t,String(t)]), ph);
+    if (TAHUN.map(String).includes(v)) sel.value = v;
+  }
+}
+function renderYears(){
+  const box = $("#years"); if (box.contains(document.activeElement)) return;
+  const used = new Set(rows.map(r => Number(r.tahun)));
+  const list = el("div",{style:"display:flex;flex-wrap:wrap;gap:8px"});
+  for (const t of TAHUN){
+    const chip = el("span",{class:"pill " + (used.has(t) ? "ok" : ""),style:"display:inline-flex;gap:6px;align-items:center;font-size:14px;padding:4px 10px",text:String(t)});
+    if (isSuper() && !used.has(t) && TAHUN.length > 1)
+      chip.append(el("button",{class:"btn sm",type:"button",text:"×","aria-label":"Hapus tahun " + t,style:"padding:0 6px",onclick:()=>saveYears(TAHUN.filter(x => x !== t), `Tahun ${t} dihapus`)}));
+    list.append(chip);
+  }
+  box.replaceChildren(list);
+  if (!isSuper()){ box.append(el("p",{class:"hint",style:"margin:0",text:"Hanya superadmin yang bisa menambah tahun."})); return; }
+  const inp = el("input",{type:"number",id:"newYear",min:"2026",max:"2100",step:"1",value:String(Math.max(...TAHUN) + 1),style:"max-width:140px"});
+  const add = el("button",{class:"btn primary",type:"button",text:"+ Tambah tahun"});
+  add.addEventListener("click", () => {
+    const y = Number(inp.value);
+    if (!Number.isInteger(y) || y < START_Y || y > 2100){ toast(`Isi tahun antara ${START_Y} dan 2100.`); return; }
+    if (TAHUN.includes(y)){ toast(`Tahun ${y} sudah ada.`); return; }
+    saveYears([...TAHUN, y].sort((a,b)=>a-b), `Tahun ${y} ditambahkan`);
+  });
+  box.append(el("div",{class:"actions",style:"align-items:end"}, el("div",{class:"field"}, el("label",{for:"newYear",text:"Tahun baru"}), inp), add),
+    el("p",{class:"hint",style:"margin:0",text:"Tahun yang sudah punya transaksi (hijau) tidak bisa dihapus."}));
+}
+async function saveYears(list, msg){
+  try { await db.doc("pengaturan/tahun").set({ list, updatedAt: new Date().toISOString() }); toast(msg); }
+  catch (e) { toast(e && e.code === "invalid_argument" ? "Hanya superadmin yang bisa mengubah tahun." : "Gagal menyimpan. Coba lagi."); }
+}
+function renderTargets(){
+  const box = $("#targets"); if (box.contains(document.activeElement)) return;
+  box.replaceChildren();
+  const ed = isSuper();
+  const used = new Set(rows.map(r => r.keluarga));
+  const g = el("div",{class:"tgrid"});
+  KELUARGA.forEach((k,i) => {
+    const f = el("div",{class:"field"}, el("label",{for:"tg"+i,text:k}),
+      el("input",{type:"number",id:"tg"+i,min:"0",step:"50000",value:String(tgt(k)),...(ed ? {} : {disabled:""})}));
+    if (ed && !KELUARGA_DEFAULT.includes(k) && !used.has(k))
+      f.append(el("button",{class:"btn sm",type:"button",text:"Hapus keluarga",onclick:()=>saveTargets(null, k)}));
+    g.append(f);
+  });
+  box.append(g);
+  if (!ed){ box.append(el("p",{class:"hint",style:"margin:0",text:"Hanya superadmin yang bisa mengubah atau menambah target iuran."})); return; }
+
+  const sv = el("button",{class:"btn primary",type:"button",text:"Simpan target",onclick:()=>saveTargets()});
+  box.append(el("div",{class:"actions"}, sv, el("span",{class:"hint",text:"Ubah angka kapan saja, lalu simpan. Isi 0 untuk keluarga tanpa target."})));
+
+  const nm = el("input",{type:"text",id:"tgNewName",maxlength:"40",placeholder:"mis. Keluarga Rian"});
+  const nv = el("input",{type:"number",id:"tgNewVal",min:"0",step:"50000",value:"2000000"});
+  box.append(el("div",{style:"border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px"},
+    el("b",{text:"Tambah keluarga baru"}),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"tgNewName",text:"Nama kepala keluarga"}), nm),
+      el("div",{class:"field"}, el("label",{for:"tgNewVal",text:"Target iuran (Rp)"}), nv)),
+    el("div",{class:"actions"}, el("button",{class:"btn",type:"button",text:"+ Tambah keluarga",onclick:()=>{
+      const name = nm.value.trim().replace(/\s+/g," "), v = Number(nv.value);
+      if (!name){ toast("Isi nama kepala keluarga."); return; }
+      if (KELUARGA.some(k => k.toLowerCase() === name.toLowerCase())){ toast(`${name} sudah ada di daftar.`); return; }
+      if (!(v >= 0)){ toast("Target harus 0 atau lebih."); return; }
+      saveTargets({ [name]: Math.round(v) });
+    }}))));
+}
+async function saveTargets(add, remove){
+  const data = {};
+  for (let i = 0; i < KELUARGA.length; i++){
+    const inp = $("#tg"+i); const v = Number(inp ? inp.value : tgt(KELUARGA[i]));
+    if (!(v >= 0)){ toast("Target harus 0 atau lebih."); return; }
+    if (KELUARGA[i] !== remove) data[KELUARGA[i]] = Math.round(v);
+  }
+  Object.assign(data, add || {});
+  try {
+    await db.doc("pengaturan/target").set(data);
+    document.activeElement?.blur();
+    toast(add ? `${Object.keys(add)[0]} ditambahkan` : remove ? `${remove} dihapus dari daftar` : "Target disimpan");
+  } catch (e) { toast(e && e.code === "invalid_argument" ? "Hanya superadmin yang bisa mengubah target." : "Gagal menyimpan. Coba lagi."); }
+}
+function filtered(){
+  const k = $("#qKel").value, y = $("#qTahun").value, m = $("#qBulan").value, q = $("#qCari").value.trim().toLowerCase();
+  return [...rows].filter(r => (!k || r.keluarga===k) && (!y || String(r.tahun)===y) && (!m || String(r.bulan)===m) &&
+    (!q || String(r.email||"").toLowerCase().includes(q) || String(r.bank||"").toLowerCase().includes(q)) && (!$("#qCek").checked || issues(r).length > 0))
+    .sort((a,b)=> key(a.tahun,a.bulan)-key(b.tahun,b.bulan) || KELUARGA.indexOf(a.keluarga)-KELUARGA.indexOf(b.keluarga));
+}
+
+/* ---------- input form ---------- */
+function fillSelect(sel, opts, placeholder){ sel.replaceChildren(el("option",{value:"",text:placeholder})); for (const [v,t] of opts) sel.append(el("option",{value:String(v),text:t})); }
+function setupForm(){
+  fillSelect($("#fBulan"), BULAN.map((b,i)=>[i+1,b]), "Pilih");
+  buildYearInputs();
+  $("#fKeluarga").addEventListener("change", renderFamStatus);
+  buildFamilyInputs();
+  $("#fTanggal").value = isoToday();
+  $("#fBulan").value = String(today.getMonth()+1); $("#fTahun").value = String(today.getFullYear());
+  $("#btnReset").addEventListener("click", resetForm);
+  $("#formInput").addEventListener("submit", submitForm);
+}
+function resetForm(){ const em = $("#fEmail").value; $("#formInput").reset(); $("#fEmail").value = em; $("#fTanggal").value = isoToday(); $("#fJumlah").value = NOMINAL; $("#formErr").hidden = true; renderFamStatus(); }
+function renderFamStatus(){
+  const k = document.querySelector('input[name="kel"]:checked')?.value; const box = $("#famStatus");
+  if (!k){ box.className="muted"; box.textContent = "Pilih nama kepala keluarga untuk melihat total yang sudah dibayar."; return; }
+  const { P, M } = matrix(); box.className = ""; box.replaceChildren();
+  const s = setorOf(M, P, k), t = tgt(k);
+  box.append(el("div",{class:"rule"}, el("span",{text:"Sudah dibayar"}), el("b",{text:rp(s)})));
+  if (t){
+    box.append(el("div",{class:"rule"}, el("span",{text:"Target"}), el("b",{text:rp(t)})),
+      el("div",{class:"progress",style:"margin:6px 0 10px"}, el("i",{style:`width:${Math.min(100,s/t*100)}%`})),
+      el("span",{class:"pill " + (s >= t ? "ok" : "bad"), text: s >= t ? "LUNAS" : "Kurang " + rp(t - s)}));
+  } else box.append(el("p",{class:"muted",style:"margin:6px 0 0;font-size:14px",text:"Keluarga ini belum punya target iuran."}));
+  const wrap = el("div",{style:"display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"});
+  P.forEach(([y,m]) => { const v = M[k][key(y,m)]; if (v) wrap.append(el("span",{class:"pill "+(v>=NOMINAL?"ok":"warn"),title:rp(v),text:lbl(y,m)+" · "+rb(v)+" rb"})); });
+  if (wrap.childElementCount) box.append(wrap);
+}
+function bankSuggest(){ const dl = $("#bankOpts"); const s = new Set(["BCA","BRI","BNI","Mandiri","BSI","DANA","GoPay","OVO","ShopeePay"]); rows.forEach(r=>r.bank&&s.add(String(r.bank).trim())); dl.replaceChildren(...[...s].map(b=>el("option",{value:b}))); }
+
+async function submitForm(ev){
+  ev.preventDefault();
+  const errs = [];
+  const email = $("#fEmail").value.trim(), bulan = Number($("#fBulan").value), tahun = Number($("#fTahun").value);
+  const kel = document.querySelector('input[name="kel"]:checked')?.value, jumlah = Number($("#fJumlah").value);
+  const tanggal = $("#fTanggal").value, bank = $("#fBank").value.trim(), file = $("#fBukti").files[0];
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errs.push("Email belum diisi atau formatnya salah.");
+  if (!bulan) errs.push("Pilih bulan.");
+  if (!tahun) errs.push("Pilih tahun.");
+  if (bulan && tahun && key(tahun,bulan) < key(START_Y,START_M)) errs.push("Tabungan dimulai Februari 2026. Pilih bulan Februari 2026 atau sesudahnya.");
+  if (!kel) errs.push("Pilih nama kepala keluarga.");
+  if (!(jumlah > 0)) errs.push("Isi jumlah uang transfer lebih dari 0.");
+  if (!tanggal) errs.push("Isi tanggal transfer.");
+  if (!bank) errs.push("Isi bank atau e-wallet yang dipakai.");
+  if (!file) errs.push("Upload bukti transfer.");
+  else if (file.size > MAX_MB*1024*1024) errs.push(`Ukuran bukti ${(file.size/1048576).toFixed(1)} MB. Maksimal ${MAX_MB} MB.`);
+  else if (![...IMG_TYPES,"application/pdf"].includes(file.type)) errs.push("Bukti harus berupa gambar (JPG, PNG, WEBP) atau PDF.");
+  if (!db) errs.push("Penyimpanan online belum tersambung. Muat ulang halaman lalu login lagi.");
+  else if (!canCreate()) errs.push(myRole() === "viewer" ? "Akses Anda hanya melihat data. Hubungi Superadmin bila perlu menginput setoran." : "Akun Anda belum bisa mengirim data. Hubungi Superadmin.");
+  else if (!assets) errs.push("Upload bukti belum tersedia. Hubungi Superadmin.");
+  const box = $("#formErr");
+  if (errs.length){ box.replaceChildren(...errs.map(e=>el("div",{text:e}))); box.hidden = false; return; }
+  box.hidden = true;
+  const btn = $("#btnKirim"); btn.disabled = true; btn.textContent = "Mengirim…";
+  try {
+    const up = await assets.upload(file, { type: file.type });
+    const uid = user ? await user.id() : null;
+    await db.collection(COL).add({ email, bulan, tahun, keluarga: kel, jumlah: Math.round(jumlah), tanggal, bank,
+      bukti: up.id, buktiType: up.contentType, buktiName: String(file.name).slice(0,120), createdAt: new Date().toISOString(), createdBy: sesi });
+    toast(`Tersimpan: ${kel}, ${BULAN[bulan-1]} ${tahun}, ${rp(jumlah)}`);
+    if (jumlah < NOMINAL) status(`Setoran ${kel} untuk ${BULAN[bulan-1]} ${tahun} kurang dari Rp100.000, jadi bulan itu tercatat belum lunas.`, "warn");
+    resetForm();
+  } catch (e) {
+    const c = e && e.code;
+    const msg = c === "too_large" ? "File bukti terlalu besar." : c === "unsupported_type" ? "Jenis file bukti tidak didukung. Pakai JPG, PNG, WEBP, atau PDF." :
+      c === "quota_or_state" || c === "quota_exceeded" ? "Penyimpanan penuh. Hubungi pemilik halaman." : c === "invalid_argument" ? "Akun Anda tidak punya izin menyimpan data ini." :
+      "Gagal menyimpan. Periksa koneksi lalu coba kirim lagi.";
+    box.replaceChildren(el("div",{text:msg})); box.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = "Kirim"; }
+}
+
+/* ---------- detail drawer (view / edit / delete) ---------- */
+function openDetail(id){
+  const r = rows.find(x=>x.id===id); if (!r) return;
+  const host = $("#drawerHost");
+  const close = () => { host.replaceChildren(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+
+  const proof = el("div",{class:"proof"});
+  if (r.bukti){
+    const link = el("a",{href:"#",target:"_blank",rel:"noopener",text:"Buka file bukti" + (r.buktiName ? ` (${r.buktiName})` : "")});
+    const img = IMG_TYPES.includes(r.buktiType) ? el("img",{alt:"Bukti transfer"}) : null;
+    if (img){ img.addEventListener("error",()=>img.replaceWith(el("div",{class:"pad muted",text:"Gambar bukti tidak bisa dimuat."}))); proof.append(img); }
+    proof.append(el("div",{class:"pad"}, link));
+    window.buktiUrl(r.bukti).then(u => { if (u){ link.href = u; if (img) img.src = u; } });
+  } else if (/^https:\/\//.test(String(r.buktiUrl || ""))) {
+    proof.append(el("div",{class:"pad"}, el("a",{href:String(r.buktiUrl),target:"_blank",rel:"noopener noreferrer",text:"Buka bukti transfer di Google Drive"}),
+      el("div",{class:"muted",style:"font-size:13px;margin-top:4px",text:"Diimpor dari Google Form. Perlu akses ke folder Drive pemilik form."})));
+  } else proof.append(el("div",{class:"pad muted",text:"Tidak ada file bukti."}));
+
+  const inp = (id, type, val, attrs={}) => el("input",{id, type, value: val ?? "", ...attrs});
+  const sB = el("select",{id:"eBulan"}); BULAN.forEach((b,i)=>sB.append(el("option",{value:String(i+1),text:b}))); sB.value = String(r.bulan);
+  const sT = el("select",{id:"eTahun"}); [...new Set([...TAHUN, Number(r.tahun)])].sort().forEach(t=>sT.append(el("option",{value:String(t),text:String(t)}))); sT.value = String(r.tahun);
+  const sK = el("select",{id:"eKel"}); KELUARGA.forEach(k=>sK.append(el("option",{value:k,text:k}))); sK.value = r.keluarga;
+  const fE = inp("eEmail","email",r.email), fJ = inp("eJumlah","number",r.jumlah,{min:"1",step:"1000"}), fD = inp("eTanggal","date",r.tanggal), fB = inp("eBank","text",r.bank);
+  const editable = canManageTx();
+  [sB,sT,sK,fE,fJ,fD,fB].forEach(x => { if (!editable) x.disabled = true; });
+  const fld = (label, node) => el("div",{class:"field"}, el("label",{for:node.id,text:label}), node);
+  const msg = el("div",{class:"note bad",hidden:""});
+  const confirmRow = el("div",{class:"note warn",hidden:""});
+
+  const save = el("button",{class:"btn primary",type:"button",text:"Simpan perubahan"});
+  const del = el("button",{class:"btn",type:"button",text:"Hapus"});
+  save.addEventListener("click", async () => {
+    const j = Number(fJ.value);
+    const em = fE.value.trim();
+    if (!j || !fB.value.trim() || !fD.value || (em && em !== "-" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))){ msg.textContent = "Lengkapi email, jumlah, tanggal, dan bank dengan benar."; msg.hidden = false; return; }
+    if (key(Number(sT.value),Number(sB.value)) < key(START_Y,START_M)){ msg.textContent = "Periode tabungan dimulai Februari 2026."; msg.hidden = false; return; }
+    save.disabled = true;
+    try { await db.doc(COL + "/" + r.id).update({ email: fE.value.trim(), bulan: Number(sB.value), tahun: Number(sT.value), keluarga: sK.value, jumlah: Math.round(j), tanggal: fD.value, bank: fB.value.trim(), updatedAt: new Date().toISOString() });
+      toast("Perubahan disimpan"); close(); }
+    catch (e) { msg.textContent = e && e.code === "invalid_argument" ? "Akun Anda tidak punya izin mengubah data." : "Gagal menyimpan. Coba lagi."; msg.hidden = false; save.disabled = false; }
+  });
+  del.addEventListener("click", () => {
+    confirmRow.replaceChildren(
+      el("div",{text:`Hapus transaksi ${r.keluarga}, ${BULAN[r.bulan-1]} ${r.tahun} (${rp(r.jumlah)})? Data ini tidak bisa dikembalikan.`}),
+      el("div",{class:"actions",style:"margin-top:10px"},
+        el("button",{class:"btn danger sm",type:"button",text:"Ya, hapus",onclick: async (e) => {
+          e.currentTarget.disabled = true;
+          try { await db.doc(COL + "/" + r.id).delete();
+            if (r.bukti && assets) { try { await assets.delete(r.bukti); } catch(_){} }
+            toast("Transaksi dihapus"); close(); }
+          catch (err) { msg.textContent = err && err.code === "invalid_argument" ? "Akun Anda tidak punya izin menghapus data." : "Gagal menghapus. Coba lagi."; msg.hidden = false; }
+        }}),
+        el("button",{class:"btn sm",type:"button",text:"Batal",onclick:()=>{confirmRow.hidden = true;}})));
+    confirmRow.hidden = false;
+  });
+
+  const drawer = el("div",{class:"drawer",role:"dialog","aria-modal":"true","aria-label":"Detail transaksi"},
+    el("div",{class:"top"}, el("div",{}, el("span",{class:"eyebrow",text:"Detail transaksi"}), el("h2",{style:"font-size:20px;margin-top:4px",text:`${r.keluarga} · ${BULAN[r.bulan-1]} ${r.tahun}`}),
+      el("div",{class:"muted",style:"font-size:13px",text:"Diinput " + (r.createdAt ? new Date(r.createdAt).toLocaleString("id-ID") : "-")})),
+      el("button",{class:"btn sm",type:"button",text:"Tutup",onclick:close})),
+    proof,
+    fld("Email", fE),
+    el("div",{class:"row2"}, fld("Bulan", sB), fld("Tahun", sT)),
+    fld("Nama kepala keluarga", sK),
+    el("div",{class:"row2"}, fld("Jumlah (Rp)", fJ), fld("Tanggal transfer", fD)),
+    fld("Bank / e-wallet", fB),
+    msg,
+    editable ? el("div",{class:"actions"}, save, del) : el("div",{class:"note",text:"Hanya Superadmin yang bisa mengubah atau menghapus transaksi."}),
+    confirmRow);
+  const scrim = el("div",{class:"scrim"}, drawer);
+  scrim.addEventListener("click", (e) => { if (e.target === scrim) close(); });
+  host.replaceChildren(scrim);
+  fE.focus();
+}
+
+/* ---------- users & roles ---------- */
+/* Versi Supabase: login, peran, dan password dijaga oleh Supabase Auth + Row Level Security */
+const ROLES = { superadmin: "Superadmin", bendahara: "Bendahara", anggota: "Anggota", viewer: "Hanya lihat" };
+const ROLE_DESC = { superadmin: "CRUD", bendahara: "Kelola anggaran + Create + Read", anggota: "Create + Read", viewer: "Read" };
+const SESS_KEY = "tk_sess_v1";
+const EMAIL_DOMAIN = (window.APP_CONFIG && window.APP_CONFIG.EMAIL_DOMAIN) || "tabungan-uhamka.app";
+let profilAll = {}, myId = null, sesi = null, akunLoaded = false, adaSuper = null, failCount = 0, lockUntil = 0;
+const SB = window.SB;
+
+function me(){ const p = myId ? profilAll[myId] : null; return p && p.aktif ? p : null; }
+function myRole(){ const a = me(); return a && ROLES[a.peran] ? a.peran : "viewer"; }
+function roleOf(id){ const a = profilAll[id]; return a && ROLES[a.peran] ? a.peran : "viewer"; }
+function isSuper(){ return !!db && myRole() === "superadmin" && !!me(); }
+function canManageTx(){ return isSuper(); }
+function canEditAnggaran(){ return !!db && !!me() && (myRole() === "superadmin" || myRole() === "bendahara"); }
+function canCreate(){ return !!db && !!me() && myRole() !== "viewer"; }
+function myFamily(){ const a = me(); return a ? a.keluarga || "" : ""; }
+
+const cleanUser = (u) => String(u || "").trim().toLowerCase();
+const validUser = (u) => /^[a-z0-9._-]{3,30}$/.test(u);
+const emailOf = (u) => `${u}@${EMAIL_DOMAIN}`;
+function pwProblem(pw){ return pw.length < 8 ? "Password minimal 8 karakter." : !/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw) ? "Password harus berisi huruf dan angka." : ""; }
+const sbMsg = (e) => String(e && (e.message || e.error_description) || e || "");
+
+async function loadProfiles(){
+  if (!SB) return;
+  const { data: s } = await SB.auth.getSession();
+  myId = s && s.session ? s.session.user.id : null;
+  if (myId){
+    const { data } = await SB.from("profil").select("*");
+    profilAll = Object.fromEntries((data || []).map(p => [p.id, p]));
+  } else profilAll = {};
+  sesi = me() ? me().username : null;
+  canWrite = canCreate(); isOwner = isSuper();
+  try { const { data } = await SB.rpc("ada_superadmin"); adaSuper = !!data; } catch(_) { adaSuper = true; }
+  akunLoaded = true;
+  renderAll();
+}
+function initAuth(){
+  if (!SB) return;
+  SB.auth.onAuthStateChange(() => setTimeout(loadProfiles, 0));
+  SB.channel("profil-live").on("postgres_changes", { event: "*", schema: "public", table: "profil" }, () => loadProfiles()).subscribe();
+  loadProfiles();
+}
+function loadSession(){}
+async function logout(){ if (SB) await SB.auth.signOut(); myId = null; sesi = null; profilAll = {}; location.hash = "#dashboard"; renderGate(); renderAll(); }
+
+function pwWrap(input){
+  const b = el("button",{class:"btn sm",type:"button",text:"Lihat","aria-label":"Tampilkan password","aria-pressed":"false"});
+  b.addEventListener("click", () => { const show = input.type === "password"; input.type = show ? "text" : "password"; b.textContent = show ? "Sembunyikan" : "Lihat"; b.setAttribute("aria-pressed", String(show)); input.focus(); });
+  return el("div",{class:"pw"}, input, b);
+}
+function genPw(){
+  const a = "abcdefghjkmnpqrstuvwxyz", d = "23456789", all = a + a.toUpperCase() + d;
+  const r = crypto.getRandomValues(new Uint32Array(10)); let out = a[r[0] % a.length] + d[r[1] % d.length];
+  for (let i = 2; i < 10; i++) out += all[r[i] % all.length];
+  return out;
+}
+function showIssued(name, pw){
+  const box = $("#issued"); if (!box) return;
+  const code = el("code",{text:pw});
+  const copy = el("button",{class:"btn sm",type:"button",text:"Salin"});
+  copy.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(`Username: ${name}\nPassword: ${pw}`); toast("Disalin"); }
+    catch(_){ const r = document.createRange(); r.selectNodeContents(code); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); toast("Teks dipilih, tekan Ctrl+C"); }
+  });
+  box.replaceChildren(el("div",{class:"note ok issued",style:"display:grid;gap:8px"},
+    el("b",{text:`Password untuk @${name}`}),
+    el("div",{style:"display:flex;gap:10px;align-items:center;flex-wrap:wrap"}, code, copy, el("button",{class:"btn sm",type:"button",text:"Tutup",onclick:()=>box.replaceChildren()})),
+    el("span",{style:"font-size:13px",text:"Berikan ke yang bersangkutan. Superadmin juga bisa melihatnya lagi di kolom Password."})));
+  box.scrollIntoView({ block: "nearest" });
+}
+function closeDrawer(){ $("#drawerHost").replaceChildren(); }
+
+/* ---------- login gate ---------- */
+function renderGate(){
+  const gate = $("#gate"), app = $("#appShell");
+  const ok = !!me();
+  app.hidden = !ok; gate.hidden = ok; $("#mainNav").hidden = !ok; $("#btnLogout").hidden = !myId;
+  if (ok) return;
+  const box = $("#gateBox"); if (box.contains(document.activeElement)) return;
+  box.replaceChildren();
+  if (!SB){ box.append(el("h2",{text:"Belum dikonfigurasi"}), el("p",{class:"muted",text:"Isi SUPABASE_URL dan SUPABASE_ANON_KEY di file config.js, lalu deploy ulang."})); return; }
+  if (!akunLoaded){ box.append(el("p",{class:"muted",text:"Memuat…"})); return; }
+  if (myId && !me()){
+    box.append(el("h2",{text:"Akun belum aktif"}), el("p",{class:"muted",text:"Akun ini belum diaktifkan atau sudah dinonaktifkan superadmin."}),
+      el("button",{class:"btn",type:"button",text:"Keluar",onclick:logout}));
+    return;
+  }
+  if (adaSuper === false){
+    box.append(el("h2",{text:"Buat akun Superadmin"}), el("p",{class:"muted",style:"margin:0",text:"Belum ada superadmin. Akun pertama ini akan menjadi superadmin."}), setupForm1());
+    return;
+  }
+  const u = el("input",{type:"text",id:"lgUser",autocomplete:"username",autocapitalize:"none",spellcheck:"false"});
+  const p = el("input",{type:"password",id:"lgPass",autocomplete:"current-password"});
+  const err = el("div",{class:"err",hidden:""});
+  const btn = el("button",{class:"btn primary",type:"submit",text:"Masuk",style:"width:100%"});
+  const f = el("form",{class:"f",novalidate:""},
+    el("div",{class:"field"}, el("label",{for:"lgUser",text:"Username"}), u),
+    el("div",{class:"field"}, el("label",{for:"lgPass",text:"Password"}), pwWrap(p)), err, btn);
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    if (Date.now() < lockUntil){ err.textContent = `Terlalu banyak percobaan. Coba lagi dalam ${Math.ceil((lockUntil-Date.now())/1000)} detik.`; err.hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Memeriksa…";
+    let ok = false;
+    try {
+      const { data: email } = await SB.rpc("email_untuk_username", { p_username: cleanUser(u.value) });
+      if (email){ const { error } = await SB.auth.signInWithPassword({ email, password: p.value }); ok = !error; }
+    } catch(_){}
+    btn.disabled = false; btn.textContent = "Masuk";
+    if (!ok){ failCount++; if (failCount >= 5){ lockUntil = Date.now() + 30000; failCount = 0; }
+      err.textContent = "Username atau password salah, atau akun nonaktif."; err.hidden = false; p.value = ""; p.focus(); return; }
+    failCount = 0; p.value = ""; await loadProfiles(); toast("Selamat datang, " + ((me() && me().nama) || cleanUser(u.value)));
+  });
+  box.append(el("h2",{text:"Masuk"}), el("p",{class:"muted",style:"margin:0",text:"Gunakan username dan password yang diberikan superadmin."}), f);
+}
+function setupForm1(){
+  const fu = el("input",{type:"text",id:"sUser",autocapitalize:"none",maxlength:"30",placeholder:"mis. superadmin"});
+  const fn = el("input",{type:"text",id:"sNama",maxlength:"60"});
+  const fp = el("input",{type:"password",id:"sPass",autocomplete:"new-password"});
+  const err = el("div",{class:"err",hidden:""});
+  const btn = el("button",{class:"btn primary",type:"submit",text:"Buat akun & masuk"});
+  const f = el("form",{class:"f",novalidate:""},
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"sUser",text:"Username"}), fu), el("div",{class:"field"}, el("label",{for:"sNama",text:"Nama"}), fn)),
+    el("div",{class:"field"}, el("label",{for:"sPass",text:"Password"}), pwWrap(fp)), err, el("div",{class:"actions"}, btn));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    const name = cleanUser(fu.value), probs = [];
+    if (!validUser(name)) probs.push("Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip.");
+    if (!fn.value.trim()) probs.push("Isi nama.");
+    const pp = pwProblem(fp.value); if (pp) probs.push(pp);
+    if (probs.length){ err.replaceChildren(...probs.map(x => el("div",{text:x}))); err.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const { data, error } = await SB.auth.signUp({ email: emailOf(name), password: fp.value });
+      if (error) throw error;
+      if (!data.session) throw new Error("Matikan 'Confirm email' di Supabase (Authentication → Sign In / Providers → Email), lalu coba lagi.");
+      const { error: e2 } = await SB.rpc("klaim_superadmin", { p_username: name, p_nama: fn.value.trim() }); if (e2) throw e2;
+      await SB.from("sandi_salinan").upsert({ id: data.user.id, password: fp.value, updated_at: new Date().toISOString() });
+      await loadProfiles(); toast("Akun superadmin dibuat");
+    } catch (e) { err.textContent = sbMsg(e) || "Gagal membuat akun."; err.hidden = false; }
+    finally { btn.disabled = false; }
+  });
+  return f;
+}
+
+/* ---------- create / edit account (superadmin) ---------- */
+function accountForm({ edit = null } = {}){
+  const a = edit ? profilAll[edit] : null;
+  const idp = edit ? "e" : "n";
+  const fu = el("input",{type:"text",id:idp+"User",autocomplete:"off",autocapitalize:"none",spellcheck:"false",maxlength:"30",placeholder:"mis. harfan"});
+  if (a){ fu.value = a.username; fu.disabled = true; }
+  const fn = el("input",{type:"text",id:idp+"Nama",maxlength:"60",placeholder:"Nama lengkap",value: a ? a.nama || "" : ""});
+  const fr = el("select",{id:idp+"Peran"});
+  for (const [k,v] of Object.entries(ROLES)) fr.append(el("option",{value:k,text:`${v} (${ROLE_DESC[k]})`}));
+  fr.value = a ? a.peran : "anggota";
+  const fk = el("select",{id:idp+"Kel"}); fk.append(el("option",{value:"",text:"—"})); KELUARGA.forEach(k => fk.append(el("option",{value:k,text:k}))); fk.value = a ? a.keluarga || "" : "";
+  const fp = el("input",{type:"password",id:idp+"Pass",autocomplete:"new-password",placeholder: a ? "Kosongkan bila tidak diganti" : "Minimal 8 karakter, huruf + angka"});
+  const fp2 = el("input",{type:"password",id:idp+"Pass2",autocomplete:"new-password"});
+  const err = el("div",{class:"err",hidden:""});
+  const btn = el("button",{class:"btn primary",type:"submit",text: a ? "Simpan perubahan" : "Buat akun"});
+  const f = el("form",{class:"f",novalidate:""},
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:fu.id,text:"Username"}), fu), el("div",{class:"field"}, el("label",{for:fn.id,text:"Nama"}), fn)),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:fr.id,text:"Peran"}), fr), el("div",{class:"field"}, el("label",{for:fk.id,text:"Keluarga"}), fk)),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:fp.id,text: a ? "Password baru" : "Password"}), pwWrap(fp)), el("div",{class:"field"}, el("label",{for:fp2.id,text:"Ulangi password"}), pwWrap(fp2))),
+    el("div",{}, el("button",{class:"btn sm",type:"button",text:"Buat password otomatis",onclick:()=>{ const g = genPw(); fp.value = g; fp2.value = g; fp.type = "text"; fp2.type = "text"; }})),
+    err, el("div",{class:"actions"}, btn));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    const name = a ? a.username : cleanUser(fu.value), pwPlain = fp.value, probs = [];
+    if (!a && !validUser(name)) probs.push("Username 3–30 karakter: huruf kecil, angka, titik, garis bawah, atau strip.");
+    if (!a && Object.values(profilAll).some(x => x.username === name)) probs.push("Username sudah dipakai.");
+    if (!fn.value.trim()) probs.push("Isi nama.");
+    if (!a || pwPlain){ const pp = pwProblem(pwPlain); if (pp) probs.push(pp); if (pwPlain !== fp2.value) probs.push("Ulangan password tidak sama."); }
+    if (a && edit === myId && fr.value !== "superadmin") probs.push("Anda tidak bisa menurunkan peran akun yang sedang Anda pakai.");
+    if (probs.length){ err.replaceChildren(...probs.map(x => el("div",{text:x}))); err.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      if (a){
+        const { error } = await SB.from("profil").update({ nama: fn.value.trim(), peran: fr.value, keluarga: fk.value, updated_at: new Date().toISOString() }).eq("id", edit);
+        if (error) throw error;
+        if (pwPlain){ const { error: e2 } = await SB.rpc("reset_password", { p_user: edit, p_password: pwPlain }); if (e2) throw e2; showIssued(name, pwPlain); }
+        toast("Akun diperbarui"); closeDrawer();
+      } else {
+        // klien terpisah agar sesi superadmin tidak berganti
+        const tmp = window.supabase.createClient(window.APP_CONFIG.SUPABASE_URL, window.APP_CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+        const { data, error } = await tmp.auth.signUp({ email: emailOf(name), password: pwPlain });
+        if (error) throw error;
+        const newId = data.user && data.user.id; if (!newId) throw new Error("Akun tidak terbuat. Pastikan 'Confirm email' dimatikan di Supabase.");
+        const { error: e2 } = await SB.from("profil").insert({ id: newId, username: name, nama: fn.value.trim(), peran: fr.value, keluarga: fk.value }); if (e2) throw e2;
+        await SB.from("sandi_salinan").upsert({ id: newId, password: pwPlain, updated_at: new Date().toISOString() });
+        showIssued(name, pwPlain); f.reset(); fp.type = "password"; fp2.type = "password"; toast(`Akun ${name} dibuat`);
+      }
+    } catch (e) { const m = sbMsg(e); err.textContent = /already registered/i.test(m) ? "Username sudah pernah dipakai." : m || "Gagal menyimpan."; err.hidden = false; }
+    finally { btn.disabled = false; }
+  });
+  return f;
+}
+
+function renderRoleBadge(){
+  const b = $("#roleBadge"); const a = me();
+  if (!a){ b.hidden = true; $("#whoami").textContent = ""; return; }
+  const r = myRole(); b.hidden = false; b.className = "pill " + (r === "superadmin" ? "ok" : r === "viewer" ? "warn" : ""); b.textContent = ROLES[r];
+  $("#whoami").textContent = (a.nama || a.username) + " · @" + a.username;
+}
+function applyFamilyLock(){
+  const fam = myFamily(), lock = myRole() === "anggota" && fam && KELUARGA.includes(fam);
+  document.querySelectorAll('input[name="kel"]').forEach(x => {
+    x.disabled = !!lock && x.value !== fam;
+    if (lock && x.value === fam && !x.checked){ x.checked = true; renderFamStatus(); }
+  });
+  $("#famLockNote").hidden = !lock;
+  const navIn = document.querySelector('nav a[data-v="input"]'); if (navIn) navIn.hidden = !!me() && myRole() === "viewer";
+}
+
+function changePwForm(){
+  const cur = el("input",{type:"password",id:"cpCur",autocomplete:"current-password"});
+  const nw = el("input",{type:"password",id:"cpNew",autocomplete:"new-password",placeholder:"Minimal 8 karakter, huruf + angka"});
+  const nw2 = el("input",{type:"password",id:"cpNew2",autocomplete:"new-password"});
+  const err = el("div",{class:"err",hidden:""});
+  const btn = el("button",{class:"btn primary",type:"submit",text:"Ganti password"});
+  const f = el("form",{class:"f",id:"chgPw",novalidate:"",style:"border-top:1px solid var(--line);padding-top:14px"},
+    el("b",{text:"Ganti password"}),
+    el("div",{class:"field"}, el("label",{for:"cpCur",text:"Password sekarang"}), pwWrap(cur)),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"cpNew",text:"Password baru"}), pwWrap(nw)), el("div",{class:"field"}, el("label",{for:"cpNew2",text:"Ulangi password baru"}), pwWrap(nw2))),
+    err, el("div",{class:"actions"}, btn));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    const a = me(); const probs = [];
+    const pp = pwProblem(nw.value); if (pp) probs.push(pp);
+    if (nw.value !== nw2.value) probs.push("Ulangan password baru tidak sama.");
+    if (nw.value && nw.value === cur.value) probs.push("Password baru harus berbeda dari password sekarang.");
+    if (probs.length){ err.replaceChildren(...probs.map(x => el("div",{text:x}))); err.hidden = false; return; }
+    btn.disabled = true;
+    try {
+      const { error: e1 } = await SB.auth.signInWithPassword({ email: emailOf(a.username), password: cur.value });
+      if (e1) throw new Error("Password sekarang salah.");
+      const { error: e2 } = await SB.auth.updateUser({ password: nw.value }); if (e2) throw e2;
+      await SB.from("sandi_salinan").upsert({ id: myId, password: nw.value, updated_at: new Date().toISOString() });
+      f.reset(); [cur, nw, nw2].forEach(x => x.type = "password"); toast("Password diganti");
+    } catch (e) { err.textContent = sbMsg(e) || "Gagal mengganti password."; err.hidden = false; }
+    finally { btn.disabled = false; }
+  });
+  return f;
+}
+
+function renderUsers(){
+  renderGate();
+  const mine = $("#myProfile"), admin = $("#userAdmin"); const a = me();
+  if (!a){ mine.replaceChildren(); admin.hidden = true; return; }
+  mine.replaceChildren(
+    el("div",{class:"rule"}, el("span",{text:"Nama"}), el("b",{text:a.nama || "-"})),
+    el("div",{class:"rule"}, el("span",{text:"Username"}), el("b",{text:"@" + a.username})),
+    el("div",{class:"rule"}, el("span",{text:"Peran"}), el("b",{text:`${ROLES[myRole()]} (${ROLE_DESC[myRole()]})`})),
+    el("div",{class:"rule"}, el("span",{text:"Keluarga"}), el("b",{text:a.keluarga || "-"})),
+    el("p",{class:"hint",style:"margin:0 0 12px",text:"Hanya superadmin yang bisa melihat password. Kalau lupa password, hubungi superadmin."}));
+  if (!mine.nextElementSibling || mine.nextElementSibling.id !== "chgPw") mine.after(changePwForm());
+
+  admin.hidden = !isSuper();
+  if (!isSuper()) return;
+  const nb = $("#newAccount"); if (!nb.contains(document.activeElement) && !nb.firstChild) nb.replaceChildren(accountForm());
+  const box = $("#userList"); if (box.contains(document.activeElement)) return;
+  const ids = Object.keys(profilAll).sort((x,y) => (x===myId?-1:y===myId?1:String(profilAll[x].username).localeCompare(profilAll[y].username)));
+  const t = el("table");
+  t.append(el("thead",{}, el("tr",{}, el("th",{text:"Username"}), el("th",{text:"Nama"}), el("th",{text:"Peran"}), el("th",{text:"Keluarga"}), el("th",{text:"Password"}), el("th",{text:"Status"}), el("th",{text:""}))));
+  const tb = el("tbody");
+  for (const id of ids){
+    const x = profilAll[id], r = roleOf(id);
+    const acts = el("div",{class:"actions"}, el("button",{class:"btn sm",type:"button",text:"Ubah",onclick:()=>openAccount(id)}));
+    if (id !== myId){
+      acts.append(el("button",{class:"btn sm",type:"button",text: x.aktif ? "Nonaktifkan" : "Aktifkan",onclick: async () => {
+        const { error } = await SB.from("profil").update({ aktif: !x.aktif, updated_at: new Date().toISOString() }).eq("id", id);
+        toast(error ? "Gagal mengubah status." : "Status akun diubah"); loadProfiles();
+      }}));
+      acts.append(el("button",{class:"btn sm",type:"button",text:"Hapus",onclick:(ev)=>confirmDelete(id, ev.currentTarget)}));
+    }
+    tb.append(el("tr",{}, el("td",{text:"@" + x.username + (id === myId ? " (Anda)" : "")}), el("td",{text:x.nama || "-"}),
+      el("td",{}, el("span",{class:"pill " + (r==="superadmin"?"ok":r==="viewer"?"warn":""),text:`${ROLES[r]} · ${ROLE_DESC[r]}`})),
+      el("td",{text:x.keluarga || "-"}), el("td",{}, pwCell(id)),
+      el("td",{}, el("span",{class:"pill " + (x.aktif ? "ok" : "bad"),text: x.aktif ? "Aktif" : "Nonaktif"})), el("td",{}, acts)));
+  }
+  t.append(tb); box.replaceChildren(t);
+}
+function pwCell(id){
+  const out = el("span",{class:"muted",text:"••••••••"});
+  const b = el("button",{class:"btn sm",type:"button",text:"Lihat",style:"margin-left:6px"});
+  let shown = false;
+  b.addEventListener("click", async () => {
+    if (shown){ out.textContent = "••••••••"; out.className = "muted"; b.textContent = "Lihat"; shown = false; return; }
+    b.disabled = true;
+    const { data } = await SB.from("sandi_salinan").select("password").eq("id", id).maybeSingle();
+    b.disabled = false;
+    if (data && data.password){ out.textContent = data.password; out.className = ""; out.style.fontWeight = "700"; b.textContent = "Sembunyikan"; shown = true; }
+    else { out.textContent = "Belum tersimpan"; b.replaceWith(el("button",{class:"btn primary sm",type:"button",text:"Buat password baru",style:"margin-left:6px",onclick:(ev)=>resetPw(id, ev.currentTarget)})); }
+  });
+  return el("span",{style:"white-space:nowrap"}, out, b);
+}
+async function resetPw(id, btn){
+  btn.disabled = true;
+  const g = genPw();
+  const { error } = await SB.rpc("reset_password", { p_user: id, p_password: g });
+  if (error){ toast("Gagal membuat password baru."); btn.disabled = false; return; }
+  showIssued(profilAll[id].username, g); toast("Password baru tersimpan");
+}
+function confirmDelete(id, btn){
+  const cell = btn.closest("td"), nm = profilAll[id].username;
+  cell.replaceChildren(el("div",{class:"actions"}, el("span",{text:`Hapus @${nm}?`}),
+    el("button",{class:"btn danger sm",type:"button",text:"Ya, hapus",onclick: async () => {
+      const { error } = await SB.from("profil").delete().eq("id", id);
+      toast(error ? "Gagal menghapus akun." : `Akun @${nm} dihapus`); loadProfiles();
+    }}),
+    el("button",{class:"btn sm",type:"button",text:"Batal",onclick:()=>renderUsers()})));
+}
+function openAccount(id){
+  const scrim = el("div",{class:"scrim"});
+  const drawer = el("div",{class:"drawer",role:"dialog","aria-modal":"true","aria-label":"Ubah akun"},
+    el("div",{class:"top"}, el("div",{}, el("span",{class:"eyebrow",text:"Ubah akun"}), el("h2",{style:"font-size:20px;margin-top:4px",text:"@" + profilAll[id].username})),
+      el("button",{class:"btn sm",type:"button",text:"Tutup",onclick:closeDrawer})),
+    accountForm({ edit: id }));
+  scrim.append(drawer); scrim.addEventListener("click", (e) => { if (e.target === scrim) closeDrawer(); });
+  $("#drawerHost").replaceChildren(scrim);
+}
+
+/* ---------- tampilan (warna & background) ---------- */
+const WARNA = [["Hijau","#17734f"],["Biru","#1f5fbf"],["Ungu","#6a3fb5"],["Marun","#9b2335"],["Oranye","#c4620a"],["Toska","#0e7c86"],["Arang","#2f3a40"]];
+let tampilan = {}, bgUrlCache = { id: null, url: "" };
+async function assetUrl(id){ if (!id) return ""; if (window.buktiUrl) return await window.buktiUrl(id); return "/_blob/" + encodeURIComponent(id); }
+const hexOk = (h) => /^#[0-9a-f]{6}$/i.test(String(h || ""));
+function inkFor(hex){ const n = parseInt(hex.slice(1),16), r = n>>16, g = (n>>8)&255, b = n&255; return (0.299*r + 0.587*g + 0.114*b) > 160 ? "#111111" : "#ffffff"; }
+async function applyTheme(){
+  const root = document.documentElement.style, t = tampilan || {};
+  if (hexOk(t.warna)){
+    root.setProperty("--accent", t.warna); root.setProperty("--accent-ink", inkFor(t.warna));
+    root.setProperty("--accent-soft", `color-mix(in srgb, ${t.warna} 16%, var(--surface))`);
+    root.setProperty("--ok", t.warna); root.setProperty("--ok-soft", `color-mix(in srgb, ${t.warna} 16%, var(--surface))`);
+  } else ["--accent","--accent-ink","--accent-soft","--ok","--ok-soft"].forEach(k => root.removeProperty(k));
+  if (t.bg){
+    if (bgUrlCache.id !== t.bg){ bgUrlCache = { id: t.bg, url: await assetUrl(t.bg) }; }
+    const veil = Math.min(95, Math.max(30, Number(t.lapisan) || 80));
+    root.setProperty("--bg-img", bgUrlCache.url ? `url("${bgUrlCache.url.replace(/"/g, "%22")}")` : "none");
+    root.setProperty("--veil", `color-mix(in srgb, var(--bg) ${veil}%, transparent)`);
+    document.body.classList.toggle("has-bg", !!bgUrlCache.url);
+  } else { document.body.classList.remove("has-bg"); root.removeProperty("--bg-img"); }
+}
+function renderTampilan(){
+  const box = $("#tampilan"); if (!box || !isSuper() || box.firstChild) return;
+  const t = tampilan || {};
+  let pilih = hexOk(t.warna) ? t.warna : WARNA[0][1], lapisan = Number(t.lapisan) || 80, fileBaru = null, hapusBg = false;
+  const sw = el("div",{class:"swatches",role:"group","aria-label":"Warna utama"});
+  const picker = el("input",{type:"color",id:"twPick",value:pilih,"aria-label":"Warna lain",style:"width:44px;height:38px;padding:2px;border:1px solid var(--line);border-radius:8px;background:var(--surface)"});
+  const mark = () => sw.querySelectorAll(".sw").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c.toLowerCase() === pilih.toLowerCase())));
+  const preview = (c) => { pilih = c; picker.value = c; mark(); document.documentElement.style.setProperty("--accent", c); document.documentElement.style.setProperty("--accent-ink", inkFor(c)); };
+  for (const [n,c] of WARNA){ const b = el("button",{class:"sw",type:"button",title:n,"aria-label":n,style:`background:${c}`}); b.dataset.c = c; b.addEventListener("click", () => preview(c)); sw.append(b); }
+  picker.addEventListener("input", () => preview(picker.value));
+  sw.append(picker); mark();
+
+  const prev = el("div",{class:"bgprev",text:"Belum ada gambar background"});
+  const setPrev = (url) => { prev.style.backgroundImage = url ? `url("${url.replace(/"/g,"%22")}")` : ""; prev.textContent = url ? "" : "Belum ada gambar background"; };
+  if (t.bg) assetUrl(t.bg).then(setPrev);
+  const fi = el("input",{type:"file",id:"twBg",accept:"image/png,image/jpeg,image/webp"});
+  fi.addEventListener("change", () => { const f = fi.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(f.type)){ toast("Pakai gambar JPG, PNG, atau WEBP."); fi.value = ""; return; }
+    if (f.size > 5*1024*1024){ toast("Ukuran gambar maksimal 5 MB."); fi.value = ""; return; }
+    fileBaru = f; hapusBg = false; setPrev(URL.createObjectURL(f)); });
+  const sl = el("input",{type:"range",id:"twVeil",min:"30",max:"95",step:"5",value:String(lapisan),style:"width:100%"});
+  const slv = el("span",{class:"muted",text:lapisan + "%"});
+  sl.addEventListener("input", () => { lapisan = Number(sl.value); slv.textContent = lapisan + "%"; });
+  const hapus = el("button",{class:"btn sm",type:"button",text:"Hapus gambar",onclick:()=>{ fileBaru = null; hapusBg = true; fi.value = ""; setPrev(""); }});
+  const simpan = el("button",{class:"btn primary",type:"button",text:"Simpan tampilan"});
+  const reset = el("button",{class:"btn",type:"button",text:"Kembalikan bawaan"});
+  simpan.addEventListener("click", async () => {
+    simpan.disabled = true;
+    try {
+      let bg = hapusBg ? "" : (t.bg || "");
+      if (fileBaru){
+        if (!assets) throw { code: "no_assets" };
+        const up = await assets.upload(fileBaru, { type: fileBaru.type }); bg = up.id;
+      }
+      await db.doc("pengaturan/tampilan").set({ warna: pilih, bg, lapisan, updatedAt: new Date().toISOString(), oleh: sesi });
+      if (t.bg && t.bg !== bg && assets){ try { await assets.delete(t.bg); } catch(_){} }
+      toast("Tampilan disimpan untuk semua pengguna"); document.activeElement?.blur();
+    } catch (e) { toast(e && e.code === "no_assets" ? "Upload gambar belum tersedia untuk akun ini." : e && e.code === "invalid_argument" ? "Hanya superadmin yang bisa mengubah tampilan." : "Gagal menyimpan tampilan."); applyTheme(); }
+    finally { simpan.disabled = false; }
+  });
+  reset.addEventListener("click", async () => {
+    try { await db.doc("pengaturan/tampilan").set({ warna: "", bg: "", lapisan: 80, updatedAt: new Date().toISOString(), oleh: sesi });
+      if (t.bg && assets){ try { await assets.delete(t.bg); } catch(_){} } toast("Tampilan dikembalikan ke bawaan"); }
+    catch (_) { toast("Gagal mengembalikan tampilan."); }
+  });
+  box.replaceChildren(
+    el("div",{class:"field"}, el("span",{class:"lbl",text:"Warna utama"}), sw, el("span",{class:"hint",text:"Klik warna untuk melihat contoh, lalu Simpan tampilan."})),
+    el("div",{class:"field"}, el("label",{for:"twBg",text:"Gambar background"}), prev, fi, el("div",{class:"actions"}, hapus), el("span",{class:"hint",text:"JPG, PNG, atau WEBP, maksimal 5 MB. Gambar foto keluarga atau pemandangan cocok."})),
+    el("div",{class:"field"}, el("label",{for:"twVeil",text:"Kecerahan lapisan di atas gambar"}), sl, slv, el("span",{class:"hint",text:"Semakin tinggi, gambar semakin samar dan tulisan semakin mudah dibaca."})),
+    el("div",{class:"actions"}, simpan, reset));
+}
+
+/* ---------- dokumentasi foto ---------- */
+let fotos = [], albumAktif = "", fotoUrl = {};
+const fmtTgl = (s) => { try { return new Date(s + (String(s).length <= 10 ? "T00:00:00" : "")).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }); } catch(_) { return s || ""; } };
+function canDeleteFoto(f){ return isSuper() || (!!sesi && f.oleh === sesi); }
+async function kecilkan(file){
+  // perkecil foto besar (sisi terpanjang 2000 px, JPEG 85%) agar hemat penyimpanan
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1.5 * 1024 * 1024) return file;
+  try {
+    const bmp = await createImageBitmap(file); const k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+    return blob && blob.size < file.size ? new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : file;
+  } catch(_) { return file; }
+}
+function renderFotoUpload(){
+  const box = $("#fotoUpload"); const bisa = canCreate();
+  box.hidden = !bisa; if (!bisa || box.firstChild) return;
+  const albums = [...new Set(fotos.map(f => f.album).filter(Boolean))];
+  const dl = el("datalist",{id:"albumOpts"}, ...albums.map(a => el("option",{value:a})));
+  const fa = el("input",{type:"text",id:"foAlbum",list:"albumOpts",maxlength:"60",value: albums[0] || "Gathering Januari 2027"});
+  const ft = el("input",{type:"date",id:"foTgl",value:isoToday()});
+  const fk = el("input",{type:"text",id:"foKet",maxlength:"200",placeholder:"mis. Foto bersama di villa"});
+  const ff = el("input",{type:"file",id:"foFile",accept:"image/png,image/jpeg,image/webp",multiple:""});
+  const err = el("div",{class:"err",hidden:""});
+  const btn = el("button",{class:"btn primary",type:"submit",text:"Upload foto"});
+  const prog = el("span",{class:"muted"});
+  const f = el("form",{class:"f",novalidate:""},
+    el("b",{text:"Upload foto"}),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"foAlbum",text:"Album / kegiatan"}), fa, dl), el("div",{class:"field"}, el("label",{for:"foTgl",text:"Tanggal foto"}), ft)),
+    el("div",{class:"field"}, el("label",{for:"foKet",text:"Keterangan (opsional)"}), fk),
+    el("div",{class:"field"}, el("label",{for:"foFile",text:"Pilih foto (boleh beberapa sekaligus, maks 10)"}), ff, el("span",{class:"hint",text:"JPG, PNG, atau WEBP. Foto besar otomatis diperkecil."})),
+    err, el("div",{class:"actions"}, btn, prog));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    const files = [...ff.files]; const probs = [];
+    if (!fa.value.trim()) probs.push("Isi nama album atau kegiatan.");
+    if (!files.length) probs.push("Pilih minimal satu foto.");
+    if (files.length > 10) probs.push("Maksimal 10 foto sekali upload.");
+    if (files.some(x => !/^image\/(png|jpeg|webp)$/.test(x.type))) probs.push("Hanya foto JPG, PNG, atau WEBP.");
+    if (!assets) probs.push("Upload foto belum tersedia untuk akun ini.");
+    if (probs.length){ err.replaceChildren(...probs.map(x => el("div",{text:x}))); err.hidden = false; return; }
+    btn.disabled = true; let ok = 0;
+    for (const [i, file] of files.entries()){
+      prog.textContent = `Mengupload ${i + 1} dari ${files.length}…`;
+      try {
+        const kecil = await kecilkan(file);
+        if (kecil.size > 10 * 1024 * 1024) throw { code: "too_large" };
+        const up = await assets.upload(kecil, { type: kecil.type });
+        await db.collection("dokumentasi").add({ foto: up.id, tipe: up.contentType, album: fa.value.trim(), tanggal: ft.value || isoToday(),
+          keterangan: fk.value.trim(), nama: String(file.name).slice(0, 120), oleh: sesi, createdAt: new Date().toISOString() });
+        ok++;
+      } catch (e) { err.textContent = `Foto "${file.name}" gagal diupload` + (e && e.code === "too_large" ? " (terlalu besar)." : "."); err.hidden = false; }
+    }
+    prog.textContent = ""; btn.disabled = false;
+    if (ok){ toast(`${ok} foto ditambahkan ke "${fa.value.trim()}"`); ff.value = ""; fk.value = ""; albumAktif = fa.value.trim(); renderDokumentasi(); }
+  });
+  box.replaceChildren(f);
+}
+function renderDokumentasi(){
+  renderFotoUpload();
+  const albums = [...new Set(fotos.map(f => f.album).filter(Boolean))];
+  if (albumAktif && !albums.includes(albumAktif)) albumAktif = "";
+  const chips = $("#albumChips"); chips.replaceChildren();
+  if (albums.length > 1 || albumAktif){
+    for (const a of ["", ...albums]){
+      const b = el("button",{class:"btn sm" + (a === albumAktif ? " primary" : ""),type:"button","aria-pressed":String(a === albumAktif),text: a || "Semua album"});
+      b.addEventListener("click", () => { albumAktif = a; renderDokumentasi(); }); chips.append(b);
+    }
+  }
+  const list = fotos.filter(f => !albumAktif || f.album === albumAktif)
+    .sort((a,b) => String(b.tanggal||"").localeCompare(String(a.tanggal||"")) || String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
+  $("#fotoInfo").textContent = loaded ? `${list.length} foto` + (albumAktif ? ` di album "${albumAktif}"` : albums.length ? ` dalam ${albums.length} album` : "") : "Memuat…";
+  const g = $("#gallery"); g.replaceChildren();
+  if (loaded && !list.length){ g.append(el("div",{class:"empty",style:"grid-column:1/-1",text: canCreate() ? "Belum ada foto. Upload foto pertama lewat form di atas." : "Belum ada foto dokumentasi."})); return; }
+  list.forEach((f, i) => {
+    const img = el("button",{class:"img",type:"button","aria-label":"Lihat foto " + (f.keterangan || f.album || "")});
+    img.addEventListener("click", () => openFoto(list, i));
+    if (fotoUrl[f.foto]) img.style.backgroundImage = `url("${fotoUrl[f.foto]}")`;
+    else assetUrl(f.foto).then(u => { fotoUrl[f.foto] = u.replace(/"/g, "%22"); img.style.backgroundImage = `url("${fotoUrl[f.foto]}")`; });
+    const cap = el("div",{class:"cap"}, el("b",{text: f.keterangan || f.album || "Foto"}),
+      el("span",{class:"muted",text:`${f.album || "-"} · ${fmtTgl(f.tanggal)}`}), el("span",{class:"muted",text: f.oleh ? "oleh @" + f.oleh : ""}));
+    g.append(el("div",{class:"ph"}, img, cap));
+  });
+}
+function openFoto(list, idx){
+  const host = $("#drawerHost"); let i = idx;
+  const img = el("img",{alt:""}); const cap = el("div",{style:"display:grid;gap:2px;min-width:0"});
+  const prev = el("button",{class:"btn sm",type:"button",text:"‹ Sebelumnya"}), next = el("button",{class:"btn sm",type:"button",text:"Berikutnya ›"});
+  const open = el("a",{class:"btn sm",target:"_blank",rel:"noopener",text:"Ukuran penuh"});
+  const del = el("button",{class:"btn sm",type:"button",text:"Hapus"});
+  const close = () => { host.replaceChildren(); document.removeEventListener("keydown", onKey); };
+  const show = async () => {
+    const f = list[i]; const u = fotoUrl[f.foto] || await assetUrl(f.foto);
+    img.src = u; img.alt = f.keterangan || f.album || "Foto dokumentasi"; open.href = u;
+    cap.replaceChildren(el("b",{text: f.keterangan || f.album || "Foto"}), el("span",{style:"font-size:13px;opacity:.8",text:`${f.album || "-"} · ${fmtTgl(f.tanggal)}${f.oleh ? " · oleh @" + f.oleh : ""} · ${i + 1}/${list.length}`}));
+    prev.disabled = i === 0; next.disabled = i === list.length - 1; del.hidden = !canDeleteFoto(f);
+  };
+  prev.addEventListener("click", () => { if (i > 0){ i--; show(); } });
+  next.addEventListener("click", () => { if (i < list.length - 1){ i++; show(); } });
+  del.addEventListener("click", () => {
+    const f = list[i];
+    del.replaceWith(el("span",{style:"display:flex;gap:6px;align-items:center"}, document.createTextNode("Hapus foto ini?"),
+      el("button",{class:"btn danger sm",type:"button",text:"Ya, hapus",onclick: async () => {
+        try { await db.doc("dokumentasi/" + f.id).delete(); if (assets){ try { await assets.delete(f.foto); } catch(_){} } toast("Foto dihapus"); close(); }
+        catch (e) { toast(e && e.code === "invalid_argument" ? "Anda hanya bisa menghapus foto yang Anda upload." : "Gagal menghapus foto."); }
+      }})));
+  });
+  const onKey = (e) => { if (e.key === "Escape") close(); if (e.key === "ArrowLeft") prev.click(); if (e.key === "ArrowRight") next.click(); };
+  document.addEventListener("keydown", onKey);
+  const lb = el("div",{class:"lb",role:"dialog","aria-modal":"true","aria-label":"Foto dokumentasi"},
+    el("div",{style:"min-height:0;display:grid"}, img),
+    el("div",{class:"bar"}, cap, el("div",{class:"actions"}, prev, next, open, del, el("button",{class:"btn sm",type:"button",text:"Tutup",onclick:close}))));
+  lb.addEventListener("click", (e) => { if (e.target === lb) close(); });
+  host.replaceChildren(lb); show();
+}
+
+/* ---------- export ---------- */
+function exportRows(){
+  return filteredOrAll().map(r => ({ "Waktu Input": r.createdAt ? new Date(r.createdAt).toLocaleString("id-ID") : "", "Email": r.email, "Bulan": BULAN[r.bulan-1], "Tahun": r.tahun,
+    "Nama Kepala Keluarga": r.keluarga, "Jumlah": Number(r.jumlah)||0, "Tanggal Transfer": fmtDate(r.tanggal), "Bank/E-Wallet": r.bank }));
+}
+function filteredOrAll(){ return $("#t-list").hidden ? [...rows].sort((a,b)=>key(a.tahun,a.bulan)-key(b.tahun,b.bulan)) : filtered(); }
+function matrixRows(){
+  const { P, M } = matrix();
+  return KELUARGA.map(k => { const o = { "Kepala Keluarga": k }; let t = 0; P.forEach(([y,m]) => { o[lbl(y,m)] = M[k][key(y,m)]; t += M[k][key(y,m)]; });
+    const tg = tgt(k); o["Total Dibayar"] = t; o["Target"] = tg; o["Kekurangan"] = Math.max(0, tg - t); o["Status"] = tg ? (t >= tg ? "LUNAS" : "BELUM LUNAS") : "Tanpa target"; return o; });
+}
+async function save(filename, data){
+  if (!downloads){ toast("Unduhan tidak tersedia di tampilan ini."); return; }
+  try { await downloads.save({ filename, data }); }
+  catch (e) { if (e && e.code !== "declined") toast("File tidak bisa diunduh di tampilan ini."); }
+}
+function csvEsc(v){ const s = String(v ?? ""); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }
+async function exportCsv(){
+  const data = exportRows(); if (!data.length){ toast("Belum ada data untuk diunduh."); return; }
+  const cols = Object.keys(data[0]);
+  const csv = "﻿" + [cols.join(","), ...data.map(r => cols.map(c=>csvEsc(r[c])).join(","))].join("\n");
+  await save("data_tabungan_keluarga.csv", new Blob([csv], { type: "text/csv" }));
+}
+async function exportXlsx(){
+  if (!window.XLSX){ toast("Pustaka Excel belum termuat. Pakai Unduh CSV."); return; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(matrixRows()), "Rekap per Keluarga");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(exportRows()), "Data Transaksi");
+  const buf = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+  await save("rekap_tabungan_keluarga.xlsx", new Blob([buf]));
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ["dashboard","input","rekap","dokumentasi","pengguna"];
+function route(){
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "dashboard";
+  VIEWS.forEach(x => { $("#v-"+x).hidden = x !== v; });
+  document.querySelectorAll("nav a").forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderTampilan(); renderDokumentasi(); renderDashboard(); renderRekap(); renderFamStatus(); bankSuggest(); renderRoleBadge(); applyFamilyLock(); renderUsers(); }
+
+/* ---------- boot ---------- */
+function setupRekap(){
+
+  fillSelect($("#qBulan"), BULAN.map((b,i)=>[i+1,b]), "Semua");
+  ["qKel","qTahun","qBulan"].forEach(id => $("#"+id).addEventListener("change", renderRekap));
+  $("#qCari").addEventListener("input", renderRekap);
+  $("#qCek").addEventListener("change", renderRekap);
+  $("#qReset").addEventListener("click", () => { ["qKel","qTahun","qBulan","qCari"].forEach(id=>$("#"+id).value=""); $("#qCek").checked = false; renderRekap(); });
+  document.querySelectorAll(".tabs2 button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".tabs2 button").forEach(x => x.setAttribute("aria-pressed", String(x===b)));
+    $("#t-matrix").hidden = b.dataset.t !== "matrix"; $("#t-list").hidden = b.dataset.t !== "list";
+  }));
+  $("#btnCsv").addEventListener("click", exportCsv);
+  $("#btnXlsx").addEventListener("click", exportXlsx);
+}
+
+async function connect(){
+  const C = window.claude;
+  if (!C || !C.use){ loaded = true; status("Aplikasi belum dikonfigurasi: isi config.js dengan URL dan anon key Supabase.", "warn"); renderAll(); return; }
+  [db, user, assets, downloads] = await Promise.all(["db","user","assets","downloads"].map(n => C.use(n).catch(()=>null)));
+  if (user){
+    canWrite = await user.can("data.write"); canEdit = await user.canEdit(); isOwner = await user.isOwner();
+    uid = await user.id();
+    const em = await user.email(); if (em && !$("#fEmail").value) $("#fEmail").value = em;
+  }
+  if (!db){ loaded = true; status("Data tidak bisa dimuat. Periksa koneksi lalu muat ulang.", "bad"); renderAll(); return; }
+  if (false) status("Anda bisa melihat data, tapi belum bisa mengirim setoran. Minta pemilik halaman menambahkan Anda sebagai Editor.", "warn");
+  let timer = setTimeout(() => status(rows.length ? "Data mungkin belum terbaru. Menunggu koneksi…" : "Data belum bisa dimuat. Menunggu koneksi…", "warn"), 10000);
+  db.collection(COL).onSnapshot(snap => {
+    rows = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(r => r.keluarga && r.bulan && r.tahun);
+    if (!snap.metadata.fromCache){ loaded = true; if (timer){ clearTimeout(timer); timer = null; if (/koneksi/.test($("#status").textContent)) status(""); } }
+    renderAll();
+  }, err => { clearTimeout(timer); timer = null; loaded = true; dbError(err); });
+  db.collection("anggaran").onSnapshot(snap => { anggaran = snap.docs.map(d => ({ id: d.id, ...d.data() })); renderAll(); }, () => {});
+  initAuth();
+  db.doc("pengaturan/tahun").onSnapshot(snap => {
+    const l = snap.exists && Array.isArray(snap.data().list) ? snap.data().list.map(Number).filter(Number.isInteger) : TAHUN_DEFAULT;
+    const next = [...new Set(l)].sort((a,b)=>a-b);
+    if (next.join() !== TAHUN.join()){ TAHUN = next; buildYearInputs(); }
+    renderAll();
+  }, () => {});
+  db.doc("pengaturan/tampilan").onSnapshot(snap => { tampilan = snap.exists ? snap.data() : {}; applyTheme(); const b = $("#tampilan"); if (b && !b.contains(document.activeElement)) b.replaceChildren(); renderTampilan(); }, () => {});
+  db.collection("dokumentasi").onSnapshot(snap => { fotos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => f.foto); renderDokumentasi(); }, () => {});
+  db.doc("pengaturan/target").onSnapshot(snap => {
+    targets = snap.exists ? { ...TARGET_DEFAULT, ...snap.data() } : { ...TARGET_DEFAULT };
+    const extra = Object.keys(targets).filter(k => !KELUARGA_DEFAULT.includes(k));
+    const next = [...KELUARGA_DEFAULT, ...extra];
+    if (next.join("|") !== KELUARGA.join("|")){ KELUARGA = next; buildFamilyInputs(); }
+    renderAll();
+  }, () => {});
+}
+function dbError(err){
+  status(err && err.code === "revoked" ? "Akses ke data ini sudah dicabut." : "Koneksi ke data terputus. Muat ulang halaman untuk menyambung lagi.", "bad");
+  renderAll();
+}
+
+loadSession(); setupForm(); setupRekap();
+$("#btnLogout").addEventListener("click", logout);
+window.addEventListener("hashchange", route); route();
+renderAll();
+connect();
+})();
+</script>
+
+</body>
+</html>

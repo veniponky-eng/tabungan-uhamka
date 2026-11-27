@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+.vercel/
+# berisi data pribadi keluarga (email, nominal) — cukup dijalankan dari komputer, jangan di-upload
+supabase/02_data.sql
+scripts/akun.json
