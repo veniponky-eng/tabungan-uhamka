@@ -27,6 +27,7 @@
     listeners.forEach(l => { if (l.koleksi !== k) return; l.id ? l.next(docSnap(rows.find(r => r.id === l.id))) : l.next(qSnap(l.filter ? rows.filter(l.filter) : rows)); });
   }
   const refreshAll = () => [...new Set([...listeners].map(l => l.koleksi))].forEach(notify);
+  window.__muatUlangData = refreshAll;
   SB.channel("dokumen-live").on("postgres_changes", { event: "*", schema: "public", table: "dokumen" }, (p) => {
     const k = (p.new && p.new.koleksi) || (p.old && p.old.koleksi); k ? notify(k) : refreshAll();
   }).subscribe();
