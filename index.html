@@ -227,7 +227,7 @@ input[type=file]{width:100%;padding:10px;border:1px dashed var(--line);border-ra
         <div class="legend"><span><i style="background:var(--ok)"></i>Sudah dibayar</span><span><i style="background:var(--bad-soft)"></i>Kekurangan dari target</span><span><i style="background:var(--ink-3)"></i>Tanpa target</span></div></div>
     </div>
     <div class="panel">
-      <div class="head" style="margin-bottom:14px"><div><span class="eyebrow">Gathering Keluarga UHAMKA · 16–18 Januari 2027</span><h2 style="margin:4px 0 0">Anggaran gathering</h2></div>
+      <div class="head" style="margin-bottom:14px"><div><span class="eyebrow" id="gatherLbl">Gathering Keluarga UHAMKA · 16–18 Januari 2027</span><h2 style="margin:4px 0 0">Anggaran gathering</h2></div>
         <div id="gVilla" style="font-size:14px;color:var(--ink-2)"></div></div>
       <div class="kpis" style="margin-bottom:16px">
         <div class="kpi"><span class="eyebrow">Dana terkumpul</span><strong id="gTerkumpul">Rp0</strong></div>
@@ -266,7 +266,7 @@ input[type=file]{width:100%;padding:10px;border:1px dashed var(--line);border-ra
           </div>
           <div class="field"><label for="fBank">Melalui bank / e-wallet <span class="req">*</span></label>
             <input type="text" id="fBank" list="bankOpts" placeholder="mis. BCA, BRI, Mandiri, DANA, GoPay"><datalist id="bankOpts"></datalist></div>
-          <div class="field"><label for="fBukti">Bukti transfer <span class="req">*</span></label>
+          <div class="field"><label for="fBukti">Bukti transfer <span class="req" id="buktiReq">*</span></label>
             <input type="file" id="fBukti" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf">
             <span class="hint">1 file gambar (JPG, PNG, WEBP) atau PDF. Maks 10 MB.</span></div>
           <div id="formErr" class="note bad" hidden></div>
@@ -275,12 +275,8 @@ input[type=file]{width:100%;padding:10px;border:1px dashed var(--line);border-ra
         </form>
       </div>
       <div class="form-side">
-        <div class="panel"><h2>Ketentuan</h2>
-          <div class="rule"><span>Nominal per bulan</span><b>Rp100.000</b></div>
-          <div class="rule"><span>Mulai</span><b>Februari 2026</b></div>
-          <div class="rule"><span>Target iuran per keluarga</span><b>Rp2.000.000</b></div>
-          <div class="rule"><span>Gathering</span><b>16–18 Januari 2027</b></div>
-          <div class="rule"><span>Bukti transfer</span><b>Wajib</b></div>
+        <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px"><h2 style="margin:0">Ketentuan</h2><button class="btn sm" type="button" id="btnKetentuan" hidden>Ubah</button></div>
+          <div id="ketentuanBox"></div>
         </div>
         <div class="panel"><h2>Status keluarga yang dipilih</h2><div id="famStatus" class="muted">Pilih nama kepala keluarga untuk melihat total yang sudah dibayar.</div></div>
       </div>
@@ -361,7 +357,7 @@ let TAHUN = [...TAHUN_DEFAULT];
 const KELUARGA_DEFAULT = ["Keluarga Harfan","Keluarga Sugi","Keluarga Kahfi","Keluarga Febrian","Keluarga Iduy","Azhar","Keluarga hesti"];
 let KELUARGA = [...KELUARGA_DEFAULT];
 let isOwner = false, uid = null, profil = {}, peran = {};
-const NOMINAL = 100000, START_Y = 2026, START_M = 2, MAX_MB = 10;
+let NOMINAL = 100000, START_Y = 2026, START_M = 2; const MAX_MB = 10;
 const COL = "transaksi";
 const IMG_TYPES = ["image/png","image/jpeg","image/webp","image/gif"];
 
@@ -742,7 +738,7 @@ function setupForm(){
   $("#btnReset").addEventListener("click", resetForm);
   $("#formInput").addEventListener("submit", submitForm);
 }
-function resetForm(){ const em = $("#fEmail").value; $("#formInput").reset(); $("#fEmail").value = em; $("#fTanggal").value = isoToday(); $("#fJumlah").value = NOMINAL; $("#formErr").hidden = true; renderFamStatus(); }
+function resetForm(){ const em = $("#fEmail").value; $("#formInput").reset(); $("#fEmail").value = em; $("#fTanggal").value = isoToday(); $("#fJumlah").value = NOMINAL; delete $("#fJumlah").dataset.diubah; $("#formErr").hidden = true; renderFamStatus(); }
 function renderFamStatus(){
   const k = document.querySelector('input[name="kel"]:checked')?.value; const box = $("#famStatus");
   if (!k){ box.className="muted"; box.textContent = "Pilih nama kepala keluarga untuk melihat total yang sudah dibayar."; return; }
@@ -769,12 +765,12 @@ async function submitForm(ev){
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) errs.push("Email belum diisi atau formatnya salah.");
   if (!bulan) errs.push("Pilih bulan.");
   if (!tahun) errs.push("Pilih tahun.");
-  if (bulan && tahun && key(tahun,bulan) < key(START_Y,START_M)) errs.push("Tabungan dimulai Februari 2026. Pilih bulan Februari 2026 atau sesudahnya.");
+  if (bulan && tahun && key(tahun,bulan) < key(START_Y,START_M)) errs.push(`Tabungan dimulai ${BULAN[START_M-1]} ${START_Y}. Pilih bulan ${BULAN[START_M-1]} ${START_Y} atau sesudahnya.`);
   if (!kel) errs.push("Pilih nama kepala keluarga.");
   if (!(jumlah > 0)) errs.push("Isi jumlah uang transfer lebih dari 0.");
   if (!tanggal) errs.push("Isi tanggal transfer.");
   if (!bank) errs.push("Isi bank atau e-wallet yang dipakai.");
-  if (!file) errs.push("Upload bukti transfer.");
+  if (!file) { if (ketentuan.buktiWajib !== false) errs.push("Upload bukti transfer."); }
   else if (file.size > MAX_MB*1024*1024) errs.push(`Ukuran bukti ${(file.size/1048576).toFixed(1)} MB. Maksimal ${MAX_MB} MB.`);
   else if (![...IMG_TYPES,"application/pdf"].includes(file.type)) errs.push("Bukti harus berupa gambar (JPG, PNG, WEBP) atau PDF.");
   if (!db) errs.push("Penyimpanan online belum tersambung. Muat ulang halaman lalu login lagi.");
@@ -785,10 +781,10 @@ async function submitForm(ev){
   box.hidden = true;
   const btn = $("#btnKirim"); btn.disabled = true; btn.textContent = "Mengirim…";
   try {
-    const up = await assets.upload(file, { type: file.type });
+    const up = file ? await assets.upload(file, { type: file.type }) : null;
     const uid = user ? await user.id() : null;
     await db.collection(COL).add({ email, bulan, tahun, keluarga: kel, jumlah: Math.round(jumlah), tanggal, bank,
-      bukti: up.id, buktiType: up.contentType, buktiName: String(file.name).slice(0,120), createdAt: new Date().toISOString(), createdBy: sesi });
+      bukti: up ? up.id : "", buktiType: up ? up.contentType : "", buktiName: file ? String(file.name).slice(0,120) : "", createdAt: new Date().toISOString(), createdBy: sesi });
     toast(`Tersimpan: ${kel}, ${BULAN[bulan-1]} ${tahun}, ${rp(jumlah)}`);
     if (jumlah < NOMINAL) status(`Setoran ${kel} untuk ${BULAN[bulan-1]} ${tahun} kurang dari Rp100.000, jadi bulan itu tercatat belum lunas.`, "warn");
     resetForm();
@@ -838,7 +834,7 @@ function openDetail(id){
     const j = Number(fJ.value);
     const em = fE.value.trim();
     if (!j || !fB.value.trim() || !fD.value || (em && em !== "-" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))){ msg.textContent = "Lengkapi email, jumlah, tanggal, dan bank dengan benar."; msg.hidden = false; return; }
-    if (key(Number(sT.value),Number(sB.value)) < key(START_Y,START_M)){ msg.textContent = "Periode tabungan dimulai Februari 2026."; msg.hidden = false; return; }
+    if (key(Number(sT.value),Number(sB.value)) < key(START_Y,START_M)){ msg.textContent = `Periode tabungan dimulai ${BULAN[START_M-1]} ${START_Y}.`; msg.hidden = false; return; }
     save.disabled = true;
     try { await db.doc(COL + "/" + r.id).update({ email: fE.value.trim(), bulan: Number(sB.value), tahun: Number(sT.value), keluarga: sK.value, jumlah: Math.round(j), tanggal: fD.value, bank: fB.value.trim(), updatedAt: new Date().toISOString() });
       toast("Perubahan disimpan"); close(); }
@@ -914,6 +910,7 @@ async function loadProfiles(){
   canWrite = canCreate(); isOwner = isSuper();
   try { const { data } = await SB.rpc("ada_superadmin"); adaSuper = !!data; } catch(_) { adaSuper = true; }
   akunLoaded = true;
+  if (window.__muatUlangData) window.__muatUlangData(); // ambil ulang data sesuai peran yang baru
   renderAll();
 }
 function initAuth(){
@@ -1201,6 +1198,85 @@ function openAccount(id){
   $("#drawerHost").replaceChildren(scrim);
 }
 
+/* ---------- ketentuan (bisa diubah superadmin) ---------- */
+const KETENTUAN_DEFAULT = { nominal: 100000, mulaiBulan: 2, mulaiTahun: 2026, gathering: "16–18 Januari 2027", lokasi: "", buktiWajib: true, lainnya: [] };
+let ketentuan = { ...KETENTUAN_DEFAULT }, editKetentuan = false;
+function applyKetentuan(){
+  const k = ketentuan;
+  NOMINAL = Number(k.nominal) > 0 ? Math.round(Number(k.nominal)) : 100000;
+  START_Y = Number(k.mulaiTahun) || 2026; START_M = Math.min(12, Math.max(1, Number(k.mulaiBulan) || 2));
+  const g = String(k.gathering || "").trim();
+  $("#brandSub").textContent = `${rp(NOMINAL)} per bulan` + (g ? ` · gathering ${g}` : "");
+  $("#gatherLbl").textContent = "Gathering Keluarga UHAMKA" + (g ? " · " + g : "") + (k.lokasi ? " · " + k.lokasi : "");
+  $("#buktiReq").hidden = k.buktiWajib === false;
+  const fj = $("#fJumlah"); if (fj && document.activeElement !== fj && !fj.dataset.diubah) fj.value = NOMINAL;
+}
+function targetRingkas(){
+  const t = KELUARGA.map(k => tgt(k)).filter(v => v > 0);
+  if (!t.length) return "Belum diatur";
+  return t.every(v => v === t[0]) ? rp(t[0]) : `${rp(Math.min(...t))} – ${rp(Math.max(...t))}`;
+}
+function renderKetentuan(){
+  const box = $("#ketentuanBox"), btn = $("#btnKetentuan"); if (!box) return;
+  btn.hidden = !isSuper() || editKetentuan;
+  if (editKetentuan){ if (!box.querySelector("form")) box.replaceChildren(formKetentuan()); return; }
+  const k = ketentuan, row = (a, b) => el("div",{class:"rule"}, el("span",{text:a}), el("b",{text:b}));
+  box.replaceChildren(
+    row("Nominal per bulan", rp(NOMINAL)),
+    row("Mulai", `${BULAN[START_M-1]} ${START_Y}`),
+    row("Target iuran per keluarga", targetRingkas()),
+    ...(k.gathering ? [row("Gathering", k.gathering)] : []),
+    ...(k.lokasi ? [row("Lokasi", k.lokasi)] : []),
+    row("Bukti transfer", k.buktiWajib === false ? "Opsional" : "Wajib"),
+    ...(Array.isArray(k.lainnya) ? k.lainnya.filter(x => x && x.label).map(x => row(x.label, x.nilai || "-")) : []));
+}
+function formKetentuan(){
+  const k = ketentuan;
+  const fN = el("input",{type:"number",id:"kNom",min:"1000",step:"1000",value:String(NOMINAL)});
+  const fB = el("select",{id:"kBln"}); BULAN.forEach((b,i) => fB.append(el("option",{value:String(i+1),text:b}))); fB.value = String(START_M);
+  const fT = el("input",{type:"number",id:"kThn",min:"2020",max:"2100",step:"1",value:String(START_Y)});
+  const fG = el("input",{type:"text",id:"kGat",maxlength:"60",value:k.gathering || "",placeholder:"mis. 16–18 Januari 2027"});
+  const fL = el("input",{type:"text",id:"kLok",maxlength:"80",value:k.lokasi || "",placeholder:"mis. Villa Puncak, Bogor (opsional)"});
+  const fW = el("select",{id:"kWajib"}, el("option",{value:"1",text:"Wajib"}), el("option",{value:"0",text:"Opsional"})); fW.value = k.buktiWajib === false ? "0" : "1";
+  const extra = el("div",{style:"display:grid;gap:8px"});
+  const addRow = (label = "", nilai = "") => {
+    const r = el("div",{style:"display:grid;grid-template-columns:1fr 1fr auto;gap:6px"},
+      el("input",{type:"text",maxlength:"40",placeholder:"Judul, mis. Rekening",value:label,"aria-label":"Judul ketentuan"}),
+      el("input",{type:"text",maxlength:"80",placeholder:"Isi, mis. BCA 123 a.n. …",value:nilai,"aria-label":"Isi ketentuan"}));
+    r.append(el("button",{class:"btn sm",type:"button",text:"×","aria-label":"Hapus baris",onclick:()=>r.remove()}));
+    extra.append(r);
+  };
+  (Array.isArray(k.lainnya) ? k.lainnya : []).forEach(x => addRow(x.label, x.nilai));
+  const err = el("div",{class:"err",hidden:""});
+  const sv = el("button",{class:"btn primary",type:"submit",text:"Simpan"});
+  const cn = el("button",{class:"btn",type:"button",text:"Batal",onclick:()=>{ editKetentuan = false; renderKetentuan(); }});
+  const f = el("form",{class:"f",novalidate:"",style:"gap:12px"},
+    el("div",{class:"field"}, el("label",{for:"kNom",text:"Nominal per bulan (Rp)"}), fN),
+    el("div",{class:"row2"}, el("div",{class:"field"}, el("label",{for:"kBln",text:"Mulai bulan"}), fB), el("div",{class:"field"}, el("label",{for:"kThn",text:"Mulai tahun"}), fT)),
+    el("div",{class:"field"}, el("label",{for:"kGat",text:"Tanggal gathering"}), fG),
+    el("div",{class:"field"}, el("label",{for:"kLok",text:"Lokasi gathering"}), fL),
+    el("div",{class:"field"}, el("label",{for:"kWajib",text:"Bukti transfer"}), fW),
+    el("div",{class:"field"}, el("span",{class:"lbl",text:"Ketentuan tambahan"}), extra,
+      el("button",{class:"btn sm",type:"button",text:"+ Tambah baris",style:"justify-self:start",onclick:()=>addRow()})),
+    el("p",{class:"hint",style:"margin:0",text:"Target iuran per keluarga diatur di Rekapitulasi → Target iuran per keluarga."}),
+    err, el("div",{class:"actions"}, sv, cn));
+  f.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); err.hidden = true;
+    const nom = Number(fN.value), thn = Number(fT.value);
+    if (!(nom >= 1000)){ err.textContent = "Nominal minimal Rp1.000."; err.hidden = false; return; }
+    if (!Number.isInteger(thn) || thn < 2020 || thn > 2100){ err.textContent = "Isi tahun mulai yang benar."; err.hidden = false; return; }
+    const lainnya = [...extra.children].map(r => { const [a, b] = r.querySelectorAll("input"); return { label: a.value.trim(), nilai: b.value.trim() }; }).filter(x => x.label);
+    sv.disabled = true;
+    try {
+      await db.doc("pengaturan/ketentuan").set({ nominal: Math.round(nom), mulaiBulan: Number(fB.value), mulaiTahun: thn, gathering: fG.value.trim(),
+        lokasi: fL.value.trim(), buktiWajib: fW.value === "1", lainnya, updatedAt: new Date().toISOString(), oleh: sesi });
+      editKetentuan = false; toast("Ketentuan disimpan");
+    } catch (e) { err.textContent = e && e.code === "invalid_argument" ? "Hanya superadmin yang bisa mengubah ketentuan." : "Gagal menyimpan. Coba lagi."; err.hidden = false; }
+    finally { sv.disabled = false; }
+  });
+  return f;
+}
+
 /* ---------- tampilan (warna & background) ---------- */
 const WARNA = [["Hijau","#17734f"],["Biru","#1f5fbf"],["Ungu","#6a3fb5"],["Marun","#9b2335"],["Oranye","#c4620a"],["Toska","#0e7c86"],["Arang","#2f3a40"]];
 let tampilan = {}, bgUrlCache = { id: null, url: "" };
@@ -1431,7 +1507,7 @@ function route(){
   document.querySelectorAll("nav a").forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current","page"); else a.removeAttribute("aria-current"); });
   window.scrollTo(0,0);
 }
-function renderAll(){ renderTampilan(); renderDokumentasi(); renderDashboard(); renderRekap(); renderFamStatus(); bankSuggest(); renderRoleBadge(); applyFamilyLock(); renderUsers(); }
+function renderAll(){ renderKetentuan(); renderTampilan(); renderDokumentasi(); renderDashboard(); renderRekap(); renderFamStatus(); bankSuggest(); renderRoleBadge(); applyFamilyLock(); renderUsers(); }
 
 /* ---------- boot ---------- */
 function setupRekap(){
@@ -1476,6 +1552,7 @@ async function connect(){
   }, () => {});
   db.doc("pengaturan/tampilan").onSnapshot(snap => { tampilan = snap.exists ? snap.data() : {}; applyTheme(); const b = $("#tampilan"); if (b && !b.contains(document.activeElement)) b.replaceChildren(); renderTampilan(); }, () => {});
   db.collection("dokumentasi").onSnapshot(snap => { fotos = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(f => f.foto); renderDokumentasi(); }, () => {});
+  db.doc("pengaturan/ketentuan").onSnapshot(snap => { ketentuan = { ...KETENTUAN_DEFAULT, ...(snap.exists ? snap.data() : {}) }; applyKetentuan(); renderAll(); }, () => {});
   db.doc("pengaturan/target").onSnapshot(snap => {
     targets = snap.exists ? { ...TARGET_DEFAULT, ...snap.data() } : { ...TARGET_DEFAULT };
     const extra = Object.keys(targets).filter(k => !KELUARGA_DEFAULT.includes(k));
@@ -1491,6 +1568,8 @@ function dbError(err){
 
 loadSession(); setupForm(); setupRekap();
 $("#btnLogout").addEventListener("click", logout);
+$("#btnKetentuan").addEventListener("click", () => { editKetentuan = true; renderKetentuan(); });
+$("#fJumlah").addEventListener("input", (e) => { e.target.dataset.diubah = "1"; });
 window.addEventListener("hashchange", route); route();
 renderAll();
 connect();
